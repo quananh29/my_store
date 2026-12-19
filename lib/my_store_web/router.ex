@@ -1,0 +1,55 @@
+defmodule MyStoreWeb.Router do
+  use MyStoreWeb, :router
+
+  import MyStoreWeb.UserAuth
+
+  pipeline :browser do
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_live_flash
+    plug :put_root_layout, html: {MyStoreWeb.Layouts, :root}
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+    plug :fetch_current_user
+  end
+
+  pipeline :api do
+    plug :accepts, ["json"]
+  end
+
+  pipeline :api_auth do
+    plug MyStoreWeb.ApiAuth
+  end
+
+  scope "/", MyStoreWeb do
+    pipe_through [:browser, :redirect_if_user_is_authenticated]
+
+    get "/users/register", UserRegistrationController, :new
+    post "/users/register", UserRegistrationController, :create
+    get "/users/log-in", UserSessionController, :new
+    post "/users/log-in", UserSessionController, :create
+  end
+
+  scope "/", MyStoreWeb do
+    pipe_through [:browser, :require_authenticated_user]
+
+    get "/", PageController, :home
+    resources "/products", ProductController
+    get "/users/settings", UserSettingsController, :edit
+    put "/users/settings", UserSettingsController, :update
+    delete "/users/settings", UserSettingsController, :delete
+    delete "/users/log-out", UserSessionController, :delete
+  end
+
+  scope "/api", MyStoreWeb.Api, as: :api do
+    pipe_through :api
+
+    post "/log-in", SessionController, :create
+  end
+
+  scope "/api", MyStoreWeb.Api, as: :api do
+    pipe_through [:api, :api_auth]
+
+    resources "/products", ProductController, except: [:new, :edit]
+  end
+end

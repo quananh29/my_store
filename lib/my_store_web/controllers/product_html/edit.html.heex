@@ -1,0 +1,84 @@
+<div class="crud-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Sửa sản phẩm</h1>
+      <p class="crud-subtitle">Cập nhật thông tin cho “{@product.product_name}”.</p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/products/#{@product.id}"} class="btn-secondary">← Xem sản phẩm</.link>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <.simple_form for={@form} action={~p"/products/#{@product.id}"} method="put">
+      <:actions>
+        <.link href={~p"/products/#{@product.id}"} class="btn-secondary">Huỷ</.link>
+        <.button type="submit" class="btn-primary">Lưu thay đổi</.button>
+      </:actions>
+
+      <div class="form-grid">
+        <div class="form-field form-field-wide">
+          <.input
+            field={@form[:product_name]}
+            type="text"
+            label="Tên sản phẩm"
+            required
+          />
+        </div>
+
+        <.input
+          field={@form[:category]}
+          type="select"
+          label="Danh mục"
+          options={Product.category_options()}
+        />
+
+        <.input
+          field={@form[:brand]}
+          type="select"
+          label="Thương hiệu"
+          options={Product.brand_options()}
+        />
+
+        <.input
+          field={@form[:price]}
+          type="number"
+          step="0.01"
+          min="0"
+          label="Giá bán (₫)"
+        />
+
+        <.input
+          field={@form[:old_price]}
+          type="number"
+          step="0.01"
+          min="0"
+          label="Giá cũ (₫)"
+        />
+
+        <.input
+          field={@form[:stock_status]}
+          type="select"
+          label="Trạng thái kho"
+          options={Product.stock_status_options()}
+        />
+
+        <.input
+          field={@form[:new_status]}
+          type="select"
+          label="Trạng thái mới"
+          options={Product.new_status_options()}
+        />
+
+        <.input field={@form[:screen_size]} type="text" label="Màn hình" />
+        <.input field={@form[:refresh_rate]} type="text" label="Tần số quét" />
+        <.input field={@form[:ram]} type="number" min="1" label="RAM (GB)" />
+        <.input field={@form[:storage]} type="number" min="1" label="Bộ nhớ trong (GB)" />
+
+        <div class="checkbox-field">
+          <.input field={@form[:installment]} type="checkbox" label="Hỗ trợ trả góp 0%" />
+        </div>
+      </div>
+    </.simple_form>
+  </div>
+</div>

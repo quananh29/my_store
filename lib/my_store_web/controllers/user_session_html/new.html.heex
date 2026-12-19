@@ -1,0 +1,37 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <h1 class="auth-title">Đăng nhập</h1>
+    <p class="auth-subtitle">Đăng nhập để quản lý cửa hàng của bạn.</p>
+
+    <.simple_form for={@form} action={~p"/users/log-in"} method="post">
+      <:actions>
+        <.button type="submit" class="btn-primary auth-submit">Đăng nhập</.button>
+      </:actions>
+
+      <div class="auth-fields">
+        <.input
+          field={@form[:email]}
+          type="email"
+          label="Email"
+          autocomplete="email"
+          autofocus
+          required
+          placeholder="you@example.com"
+        />
+        <.input
+          field={@form[:password]}
+          type="password"
+          label="Mật khẩu"
+          autocomplete="current-password"
+          required
+          placeholder="••••••••"
+        />
+      </div>
+    </.simple_form>
+
+    <div class="auth-links">
+      <span>Chưa có tài khoản?</span>
+      <.link href={~p"/users/register"} class="auth-link">Đăng ký ngay</.link>
+    </div>
+  </div>
+</div>
