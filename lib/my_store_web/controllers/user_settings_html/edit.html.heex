@@ -1,0 +1,76 @@
+<div class="crud-container narrow">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Cài đặt tài khoản</h1>
+      <p class="crud-subtitle">Cập nhật thông tin cá nhân hoặc đổi mật khẩu.</p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <.simple_form for={@form} action={~p"/users/settings"} method="put">
+      <:actions>
+        <.button type="submit" class="btn-primary">Lưu thay đổi</.button>
+      </:actions>
+
+      <div class="form-grid">
+        <.input
+          field={@form[:email]}
+          type="email"
+          label="Email"
+          autocomplete="email"
+          required
+        />
+        <.input field={@form[:name]} type="text" label="Họ tên" placeholder="Nguyễn Văn A" />
+        <.input
+          field={@form[:phone]}
+          type="tel"
+          label="Số điện thoại"
+          placeholder="0901234567"
+        />
+        <div class="form-section-note">
+          <p>
+            Để đổi mật khẩu, hãy nhập mật khẩu mới và xác nhận mật khẩu hiện tại.
+            Để trống nếu bạn không muốn đổi mật khẩu.
+          </p>
+        </div>
+        <.input
+          field={@form[:password]}
+          type="password"
+          label="Mật khẩu mới"
+          autocomplete="new-password"
+          placeholder="Ít nhất 6 ký tự"
+        />
+        <.input
+          field={@form[:password_confirmation]}
+          type="password"
+          label="Nhập lại mật khẩu mới"
+          autocomplete="new-password"
+        />
+        <.input
+          field={@form[:current_password]}
+          type="password"
+          label="Mật khẩu hiện tại"
+          autocomplete="current-password"
+        />
+      </div>
+    </.simple_form>
+  </div>
+
+  <div class="danger-card">
+    <div>
+      <h2>Xoá tài khoản</h2>
+      <p>Hành động này sẽ xoá vĩnh viễn tài khoản và không thể hoàn tác.</p>
+    </div>
+    <.link
+      href={~p"/users/settings"}
+      method="delete"
+      data-confirm="Bạn có chắc muốn xoá tài khoản này?"
+      class="btn-danger"
+    >
+      Xoá tài khoản của tôi
+    </.link>
+  </div>
+</div>

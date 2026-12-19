@@ -1,33 +1,52 @@
 version: "3"
+
 services:
   db:
     image: postgres:14.1
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
+      POSTGRES_DB: my_store_dev
     volumes:
-      - db_data:/data/postgres
-    command: postgres -c stats_temp_directory=/tmp
-  api:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
     build: .
     tty: true
     stdin_open: true
     ports:
-      - "3005:3000"
+      - "3005:4000"
     environment:
       POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
       POSTGRES_USERNAME: postgres
       POSTGRES_PASSWORD: password
+      POSTGRES_DATABASE: my_store_dev
+      PORT: 4000
     volumes:
-      - ".:/my_store"
-      - bundle:/usr/local/bundle
-      - rails_cache:/my_store/tmp/cache
+      - .:/app
+      - deps:/app/deps
+      - build:/app/_build
     depends_on:
-      - db
-    command: bash -c "bundle install && rm -f tmp/pids/server.pid && bundle exec rails s -b '0.0.0.0'"
+      db:
+        condition: service_healthy
+    command: >
+      bash -c "mix deps.get &&
+               mix ecto.create &&
+               mix ecto.migrate &&
+               mix run priv/repo/seeds.exs &&
+               mix assets.setup &&
+               mix phx.server"
+
 volumes:
-  bundle:
+  deps:
+    driver: local
+  build:
     driver: local
   db_data:
     driver: local
-  rails_cache:

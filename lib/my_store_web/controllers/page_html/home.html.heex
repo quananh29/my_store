@@ -1,0 +1,44 @@
+<div class="store-container">
+  <div :if={@recent_products != []} class="recent-section">
+    <.section_title
+      title="Sản phẩm trong cửa hàng"
+      categories={[]}
+      all={{~p"/products", nil}}
+    />
+    <div class="list-products mb-5">
+      <.db_product_card :for={product <- @recent_products} product={product} />
+    </div>
+  </div>
+
+  <.section_title
+    title="Điện thoại nổi bật nhất"
+    categories={@featured_phone_categories}
+    all={@featured_phones_all}
+  />
+  <div class="list-products mb-5">
+    <.product_card :for={product <- @featured_phones} product={product} />
+  </div>
+
+  <.section_title
+    title="Nhà thông minh"
+    categories={@smart_home_categories}
+    all={@smart_home_all}
+  />
+  <div class="list-products mb-5">
+    <.product_card :for={product <- @smart_home_products} product={product} />
+  </div>
+
+  <.section_title title="Phụ kiện" categories={[]} all={@accessory_all} />
+  <div class="list-categories">
+    <.category_tile :for={category <- @accessory_categories} category={category} />
+  </div>
+
+  <.section_title
+    title="Phụ kiện nổi bật"
+    categories={@featured_accessory_categories}
+    all={@accessory_all}
+  />
+  <div class="list-products mb-5">
+    <.product_card :for={product <- @featured_accessories} product={product} />
+  </div>
+</div>

@@ -1,20 +1,27 @@
-FROM ruby:3.0.0
+FROM elixir:1.16-otp-27
 
 ENV LANG=C.UTF-8 \
-    TZ=Asia/Hanoi
-ENV APP /my_store
-ENV BUNDLE_VERSION 2.3.19
+    TZ=Asia/Ho_Chi_Minh \
+    MIX_ENV=dev
 
-RUN apt-get update -qq && apt-get install -y build-essential libpq-dev postgresql-client vim
+RUN apt-get update -qq && \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      git \
+      curl \
+      ca-certificates \
+      postgresql-client && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN curl https://deb.nodesource.com/setup_16.x | bash
-RUN curl https://dl.yarnpkg.com/debian/pubkey.gpg | apt-key add -
-RUN echo "deb https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list
+WORKDIR /app
 
-RUN apt-get update && apt-get install -y nodejs yarn
+RUN mix local.hex --force && mix local.rebar --force
 
-RUN gem install bundler --version "$BUNDLE_VERSION"
-RUN gem update --system
+COPY mix.exs mix.lock ./
+RUN mix deps.get
 
-RUN mkdir $APP
-WORKDIR $APP
+COPY . .
+
+EXPOSE 4000
+
+CMD ["mix", "phx.server"]

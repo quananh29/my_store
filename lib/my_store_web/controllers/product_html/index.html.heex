@@ -1,0 +1,75 @@
+<div class="crud-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Quản lý sản phẩm</h1>
+      <p class="crud-subtitle">Tổng cộng {length(@products)} sản phẩm trong cửa hàng</p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
+      <.link href={~p"/products/new"} class="btn-primary">+ Thêm sản phẩm</.link>
+    </div>
+  </div>
+
+  <div :if={@products == []} class="empty-state">
+    <p class="empty-title">Chưa có sản phẩm nào.</p>
+    <p class="empty-text">Bắt đầu quản lý cửa hàng bằng cách thêm sản phẩm đầu tiên.</p>
+    <.link href={~p"/products/new"} class="btn-primary">+ Thêm sản phẩm</.link>
+  </div>
+
+  <div :if={@products != []} class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Tên sản phẩm</th>
+          <th>Danh mục</th>
+          <th>Hãng</th>
+          <th>Giá bán</th>
+          <th>Kho</th>
+          <th>Mới</th>
+          <th>Trả góp</th>
+          <th>Cập nhật</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={product <- @products}>
+          <td class="text-zinc-500">{product.id}</td>
+          <td>
+            <.link href={~p"/products/#{product.id}"} class="product-link">
+              {product.product_name}
+            </.link>
+          </td>
+          <td>{category_label(product.category)}</td>
+          <td>{brand_label(product.brand)}</td>
+          <td class="font-semibold text-emerald-700">{price(product.price)}</td>
+          <td>
+            <span class={[
+              "badge",
+              product.stock_status == 0 && "badge-green",
+              product.stock_status == 1 && "badge-red",
+              product.stock_status == 2 && "badge-amber"
+            ]}>
+              {stock_status_label(product.stock_status)}
+            </span>
+          </td>
+          <td>{new_status_label(product.new_status)}</td>
+          <td>{if product.installment, do: "Có", else: "Không"}</td>
+          <td class="whitespace-nowrap">{datetime(product.updated_at)}</td>
+          <td class="table-actions">
+            <.link href={~p"/products/#{product.id}"} class="btn-sm">Xem</.link>
+            <.link href={~p"/products/#{product.id}/edit"} class="btn-sm">Sửa</.link>
+            <.link
+              href={~p"/products/#{product.id}"}
+              method="delete"
+              data-confirm="Bạn có chắc muốn xoá sản phẩm này?"
+              class="btn-sm btn-danger"
+            >
+              Xoá
+            </.link>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

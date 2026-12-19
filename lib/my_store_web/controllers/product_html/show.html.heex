@@ -1,0 +1,90 @@
+<div class="crud-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">{@product.product_name}</h1>
+      <p class="crud-subtitle">Mã sản phẩm #{@product.id}</p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/products"} class="btn-secondary">← Danh sách</.link>
+      <.link href={~p"/products/#{@product.id}/edit"} class="btn-primary">Sửa</.link>
+      <.link
+        href={~p"/products/#{@product.id}"}
+        method="delete"
+        data-confirm="Bạn có chắc muốn xoá sản phẩm này?"
+        class="btn-danger"
+      >
+        Xoá
+      </.link>
+    </div>
+  </div>
+
+  <div class="detail-card">
+    <dl class="detail-grid">
+      <div class="detail-item">
+        <dt>Tên sản phẩm</dt>
+        <dd>{@product.product_name}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Danh mục</dt>
+        <dd>{category_label(@product.category)}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Thương hiệu</dt>
+        <dd>{brand_label(@product.brand)}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Giá bán</dt>
+        <dd class="detail-price">{price(@product.price)}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Giá cũ</dt>
+        <dd>{price(@product.old_price)}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Trạng thái kho</dt>
+        <dd>
+          <span class={[
+            "badge",
+            @product.stock_status == 0 && "badge-green",
+            @product.stock_status == 1 && "badge-red",
+            @product.stock_status == 2 && "badge-amber"
+          ]}>
+            {stock_status_label(@product.stock_status)}
+          </span>
+        </dd>
+      </div>
+      <div class="detail-item">
+        <dt>Trạng thái mới</dt>
+        <dd>{new_status_label(@product.new_status)}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Trả góp</dt>
+        <dd>{if @product.installment, do: "Có hỗ trợ trả góp 0%", else: "Không"}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Màn hình</dt>
+        <dd>{@product.screen_size || "—"}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Tần số quét</dt>
+        <dd>{@product.refresh_rate || "—"}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>RAM</dt>
+        <dd>{@product.ram} GB</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Bộ nhớ trong</dt>
+        <dd>{if @product.storage, do: "#{@product.storage} GB", else: "—"}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Ngày tạo</dt>
+        <dd>{datetime(@product.inserted_at)}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Cập nhật lần cuối</dt>
+        <dd>{datetime(@product.updated_at)}</dd>
+      </div>
+    </dl>
+  </div>
+</div>
