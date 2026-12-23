@@ -19,7 +19,7 @@ defmodule MyStoreWeb.ProductController do
       {:ok, product} ->
         conn
         |> put_flash(:info, "Đã thêm sản phẩm thành công.")
-        |> redirect(to: ~p"/products/#{product}")
+        |> redirect(to: ~p"/admin/products/#{product}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
@@ -32,12 +32,12 @@ defmodule MyStoreWeb.ProductController do
   end
 
   def show(conn, %{"id" => id}) do
-    product = Catalog.get_product!(id)
+    product = Catalog.get_product_by_id!(id)
     render(conn, :show, page_title: product.product_name, product: product)
   end
 
   def edit(conn, %{"id" => id}) do
-    product = Catalog.get_product!(id)
+    product = Catalog.get_product_by_id!(id)
     changeset = Catalog.change_product(product)
 
     render(conn, :edit,
@@ -48,13 +48,13 @@ defmodule MyStoreWeb.ProductController do
   end
 
   def update(conn, %{"id" => id, "product" => product_params}) do
-    product = Catalog.get_product!(id)
+    product = Catalog.get_product_by_id!(id)
 
     case Catalog.update_product(product, product_params) do
       {:ok, product} ->
         conn
         |> put_flash(:info, "Đã cập nhật sản phẩm thành công.")
-        |> redirect(to: ~p"/products/#{product}")
+        |> redirect(to: ~p"/admin/products/#{product}")
 
       {:error, %Ecto.Changeset{} = changeset} ->
         conn
@@ -68,11 +68,11 @@ defmodule MyStoreWeb.ProductController do
   end
 
   def delete(conn, %{"id" => id}) do
-    product = Catalog.get_product!(id)
+    product = Catalog.get_product_by_id!(id)
     {:ok, _product} = Catalog.delete_product(product)
 
     conn
     |> put_flash(:info, "Đã xoá sản phẩm.")
-    |> redirect(to: ~p"/products")
+    |> redirect(to: ~p"/admin/products")
   end
 end

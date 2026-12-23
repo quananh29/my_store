@@ -1,0 +1,126 @@
+<div class="catalog-container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <.link href={~p"/"}>Trang chủ</.link>
+    <span class="breadcrumb-sep">/</span>
+    <.link href={~p"/catalog"}>Sản phẩm</.link>
+    <span class="breadcrumb-sep">/</span>
+    <.link href={catalog_path(%{"category" => @product.category})}>
+      {Product.category_label(@product.category)}
+    </.link>
+    <span class="breadcrumb-sep">/</span>
+    <span>{@product.product_name}</span>
+  </nav>
+
+  <div class="product-detail">
+    <div class="product-detail-media">
+      <div class="detail-placeholder">
+        <span>{product_initial(@product.product_name)}</span>
+      </div>
+      <div class="detail-media-badges">
+        <span :if={@product.new_status == 1} class="detail-badge new">Hàng mới</span>
+        <span
+          :if={discount_percent(@product.price, @product.old_price)}
+          class="detail-badge sale"
+        >
+          -{discount_percent(@product.price, @product.old_price)}%
+        </span>
+      </div>
+    </div>
+
+    <div class="product-detail-info">
+      <div class="detail-badges">
+        <span class="badge badge-green">{Product.category_label(@product.category)}</span>
+        <span class="badge badge-neutral">{Product.brand_label(@product.brand)}</span>
+      </div>
+
+      <h1 class="detail-title">{@product.product_name}</h1>
+
+      <div class="detail-price-row">
+        <span class="detail-price">{price(@product.price)}</span>
+        <del
+          :if={
+            @product.old_price &&
+              Decimal.compare(@product.old_price, @product.price) == :gt
+          }
+          class="detail-old-price"
+        >
+          {price(@product.old_price)}
+        </del>
+        <span
+          :if={discount_percent(@product.price, @product.old_price)}
+          class="detail-discount"
+        >
+          Tiết kiệm {discount_percent(@product.price, @product.old_price)}%
+        </span>
+      </div>
+
+      <div class="detail-status-row">
+        <span class={[
+          "badge",
+          @product.stock_status == 0 && "badge-green",
+          @product.stock_status == 1 && "badge-red",
+          @product.stock_status == 2 && "badge-amber"
+        ]}>
+          {Product.stock_status_label(@product.stock_status)}
+        </span>
+        <span :if={@product.installment} class="badge badge-blue">
+          Hỗ trợ trả góp 0%
+        </span>
+      </div>
+
+      <div class="detail-specs">
+        <h2>Thông số sản phẩm</h2>
+        <dl class="detail-spec-list">
+          <div>
+            <dt>Danh mục</dt>
+            <dd>{Product.category_label(@product.category)}</dd>
+          </div>
+          <div>
+            <dt>Thương hiệu</dt>
+            <dd>{Product.brand_label(@product.brand)}</dd>
+          </div>
+          <div :if={@product.screen_size}>
+            <dt>Màn hình</dt>
+            <dd>{@product.screen_size}</dd>
+          </div>
+          <div :if={@product.refresh_rate}>
+            <dt>Tần số quét</dt>
+            <dd>{@product.refresh_rate}</dd>
+          </div>
+          <div>
+            <dt>RAM</dt>
+            <dd>{@product.ram} GB</dd>
+          </div>
+          <div>
+            <dt>Bộ nhớ trong</dt>
+            <dd>{if @product.storage, do: "#{@product.storage} GB", else: "—"}</dd>
+          </div>
+          <div>
+            <dt>Trả góp</dt>
+            <dd>{if @product.installment, do: "Hỗ trợ 0%", else: "Không"}</dd>
+          </div>
+          <div>
+            <dt>Trạng thái</dt>
+            <dd>{Product.stock_status_label(@product.stock_status)}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="detail-actions">
+        <.link href={~p"/catalog"} class="btn-secondary">&larr; Tiếp tục xem sản phẩm</.link>
+      </div>
+    </div>
+  </div>
+
+  <section :if={@related_products != []} class="home-section related-section">
+    <div class="section-heading">
+      <h2>Sản phẩm cùng danh mục</h2>
+      <.link href={catalog_path(%{"category" => @product.category})} class="link-more">
+        Xem tất cả &rarr;
+      </.link>
+    </div>
+    <div class="list-products">
+      <.store_product_card :for={product <- @related_products} product={product} />
+    </div>
+  </section>
+</div>

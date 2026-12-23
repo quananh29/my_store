@@ -64,14 +64,14 @@ defmodule MyStoreWeb.UserSessionControllerTest do
     end
 
     test "returns the user to the previously requested page", %{conn: conn, user: user} do
-      conn = get(conn, ~p"/products")
+      conn = get(conn, ~p"/admin/products")
 
       conn =
         post(conn, ~p"/users/log-in", %{
           "user" => %{"email" => user.email, "password" => valid_user_password()}
         })
 
-      assert redirected_to(conn) == ~p"/products"
+      assert redirected_to(conn) == ~p"/admin/products"
     end
   end
 

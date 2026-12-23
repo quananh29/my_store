@@ -1,44 +1,99 @@
 <div class="store-container">
-  <div :if={@recent_products != []} class="recent-section">
-    <.section_title
-      title="Sản phẩm trong cửa hàng"
-      categories={[]}
-      all={{~p"/products", nil}}
-    />
-    <div class="list-products mb-5">
-      <.db_product_card :for={product <- @recent_products} product={product} />
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-kicker">Điện tử chính hãng · Giá tốt mỗi ngày</span>
+      <h1>Khám phá công nghệ mới tại MyStore</h1>
+      <p class="hero-lead">
+        Điện thoại, máy tính bảng, phụ kiện và thiết bị nhà thông minh — chọn lọc kỹ càng,
+        giá minh bạch, hỗ trợ trả góp 0%.
+      </p>
+
+      <form action={~p"/catalog"} method="get" class="hero-search" role="search">
+        <input
+          type="search"
+          name="q"
+          placeholder="Bạn muốn tìm sản phẩm gì?"
+          aria-label="Tìm sản phẩm"
+        />
+        <button type="submit" class="btn-primary">Tìm kiếm</button>
+      </form>
+
+      <div class="hero-chips">
+        <span>Phổ biến:</span>
+        <.link href={catalog_path(%{"q" => "iPhone"})} class="chip">iPhone</.link>
+        <.link href={catalog_path(%{"q" => "Samsung"})} class="chip">Samsung</.link>
+        <.link href={catalog_path(%{"q" => "Xiaomi"})} class="chip">Xiaomi</.link>
+        <.link href={~p"/catalog"} class="chip">Tất cả sản phẩm</.link>
+      </div>
     </div>
-  </div>
 
-  <.section_title
-    title="Điện thoại nổi bật nhất"
-    categories={@featured_phone_categories}
-    all={@featured_phones_all}
-  />
-  <div class="list-products mb-5">
-    <.product_card :for={product <- @featured_phones} product={product} />
-  </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-art-card hero-art-card-main">📱</div>
+      <div class="hero-art-card hero-art-card-secondary">🎧</div>
+      <div class="hero-art-card hero-art-card-small">⌚</div>
+    </div>
+  </section>
 
-  <.section_title
-    title="Nhà thông minh"
-    categories={@smart_home_categories}
-    all={@smart_home_all}
-  />
-  <div class="list-products mb-5">
-    <.product_card :for={product <- @smart_home_products} product={product} />
-  </div>
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>Danh mục sản phẩm</h2>
+      <.link href={~p"/catalog"} class="link-more">Xem tất cả &rarr;</.link>
+    </div>
+    <div class="category-grid">
+      <a
+        :for={{label, value} <- @categories}
+        href={catalog_path(%{"category" => value})}
+        class="category-card"
+      >
+        <span class="category-icon">{category_icon(value)}</span>
+        <span class="category-name">{label}</span>
+        <span class="category-count">{Map.get(@category_counts, value, 0)} sản phẩm</span>
+      </a>
+    </div>
+  </section>
 
-  <.section_title title="Phụ kiện" categories={[]} all={@accessory_all} />
-  <div class="list-categories">
-    <.category_tile :for={category <- @accessory_categories} category={category} />
-  </div>
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>Sản phẩm mới nhất</h2>
+      <.link href={~p"/catalog"} class="link-more">Xem tất cả &rarr;</.link>
+    </div>
 
-  <.section_title
-    title="Phụ kiện nổi bật"
-    categories={@featured_accessory_categories}
-    all={@accessory_all}
-  />
-  <div class="list-products mb-5">
-    <.product_card :for={product <- @featured_accessories} product={product} />
-  </div>
+    <div :if={@recent_products == []} class="empty-state">
+      <p class="empty-title">Cửa hàng đang cập nhật sản phẩm</p>
+      <p class="empty-text">Các sản phẩm mới sẽ sớm được lên kệ. Vui lòng quay lại sau.</p>
+      <.link :if={assigns[:current_user]} href={~p"/admin/products/new"} class="btn-primary">
+        + Thêm sản phẩm đầu tiên
+      </.link>
+    </div>
+
+    <div :if={@recent_products != []} class="list-products">
+      <.store_product_card :for={product <- @recent_products} product={product} />
+    </div>
+  </section>
+
+  <section :if={@discounted_products != []} class="home-section">
+    <div class="section-heading">
+      <h2>Đang giảm giá</h2>
+      <.link href={~p"/catalog"} class="link-more">Mua ngay &rarr;</.link>
+    </div>
+    <div class="list-products">
+      <.store_product_card :for={product <- @discounted_products} product={product} />
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>Thương hiệu nổi bật</h2>
+    </div>
+    <div class="brand-grid">
+      <a
+        :for={{label, value} <- @brands}
+        href={catalog_path(%{"brand" => value})}
+        class="brand-card"
+      >
+        <span class="brand-name">{label}</span>
+        <span class="brand-count">{Map.get(@brand_counts, value, 0)} sản phẩm</span>
+      </a>
+    </div>
+  </section>
 </div>

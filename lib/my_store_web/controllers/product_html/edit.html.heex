@@ -5,14 +5,14 @@
       <p class="crud-subtitle">Cập nhật thông tin cho “{@product.product_name}”.</p>
     </div>
     <div class="crud-actions">
-      <.link href={~p"/products/#{@product.id}"} class="btn-secondary">← Xem sản phẩm</.link>
+      <.link href={~p"/admin/products/#{@product.id}"} class="btn-secondary">← Xem sản phẩm</.link>
     </div>
   </div>
 
   <div class="form-card">
-    <.simple_form for={@form} action={~p"/products/#{@product.id}"} method="put">
+    <.simple_form for={@form} action={~p"/admin/products/#{@product.id}"} method="put">
       <:actions>
-        <.link href={~p"/products/#{@product.id}"} class="btn-secondary">Huỷ</.link>
+        <.link href={~p"/admin/products/#{@product.id}"} class="btn-secondary">Huỷ</.link>
         <.button type="submit" class="btn-primary">Lưu thay đổi</.button>
       </:actions>
 

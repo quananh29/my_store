@@ -85,6 +85,7 @@ defmodule MyStoreWeb do
       import Phoenix.HTML
       # Core UI components
       import MyStoreWeb.CoreComponents
+      import MyStoreWeb.StoreComponents
 
       # Shortcut for generating JS commands
       alias Phoenix.LiveView.JS
