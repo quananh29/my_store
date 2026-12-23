@@ -5,10 +5,11 @@
       <p class="crud-subtitle">Mã sản phẩm #{@product.id}</p>
     </div>
     <div class="crud-actions">
-      <.link href={~p"/products"} class="btn-secondary">← Danh sách</.link>
-      <.link href={~p"/products/#{@product.id}/edit"} class="btn-primary">Sửa</.link>
+      <.link href={~p"/products/#{@product.id}"} class="btn-secondary">Xem trên cửa hàng</.link>
+      <.link href={~p"/admin/products"} class="btn-secondary">← Danh sách</.link>
+      <.link href={~p"/admin/products/#{@product.id}/edit"} class="btn-primary">Sửa</.link>
       <.link
-        href={~p"/products/#{@product.id}"}
+        href={~p"/admin/products/#{@product.id}"}
         method="delete"
         data-confirm="Bạn có chắc muốn xoá sản phẩm này?"
         class="btn-danger"

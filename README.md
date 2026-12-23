@@ -1,16 +1,20 @@
 # MyStore — Quản lý cửa hàng (Phoenix / Elixir)
 
-Ứng dụng quản lý cửa hàng đơn giản được viết lại từ bản Ruby on Rails sang **Elixir + Phoenix Framework**.
+Ứng dụng cửa hàng điện tử được viết lại từ bản Ruby on Rails sang **Elixir + Phoenix Framework**.
 
 ## Chức năng
 
-- **Xác thực người dùng**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin cá nhân / mật khẩu), xoá tài khoản.
-- **Quản lý sản phẩm (CRUD)**: xem danh sách, tìm/xem chi tiết, thêm, sửa, xoá sản phẩm với đầy đủ trường dữ liệu của bản Rails cũ:
-  - `product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`.
-- **Trang chủ cửa hàng**: giữ nguyên nội dung/trình bày các khối sản phẩm nổi bật (điện thoại, nhà thông minh, phụ kiện) từ bản Rails, kèm khu vực sản phẩm mới trong cửa hàng lấy từ database.
-- **JSON API + JWT** (port từ `JsonWebToken` / `JwtStrategy` cũ):
+- **Storefront công khai**:
+  - Trang chủ `/`: hero tìm kiếm, danh mục sản phẩm, sản phẩm mới nhất, sản phẩm đang giảm giá, thương hiệu nổi bật.
+  - Catalog `/catalog`: tìm kiếm theo tên, lọc theo danh mục/thương hiệu/khoảng giá, sắp xếp (mới nhất, giá tăng/giảm, tên A-Z) và phân trang.
+  - Chi tiết sản phẩm `/products/:id`: giá, giảm giá, thông số kỹ thuật, tình trạng kho, sản phẩm cùng danh mục.
+- **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu đăng nhập): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
+- **Xác thực người dùng**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản.
+- **JSON API + JWT**:
   - `POST /api/log-in` → trả về `access_token` (HS256, hết hạn sau 30 phút).
   - `GET/POST /api/products`, `GET/PUT/PATCH/DELETE /api/products/:id` với header `Authorization: Bearer <token>`.
+
+Xem lộ trình phát triển tại [ROADMAP.md](ROADMAP.md).
 
 ## Yêu cầu
 
@@ -37,8 +41,6 @@ docker compose up --build
 
 Mặc định (development): `localhost:5432`, user/password `postgres`/`postgres`, database `my_store_dev`.
 
-Có thể ghi đè bằng các biến môi trường:
-
 | Biến | Mặc định (dev) |
 | --- | --- |
 | `POSTGRES_HOST` | `localhost` |
@@ -47,24 +49,18 @@ Có thể ghi đè bằng các biến môi trường:
 | `POSTGRES_PASSWORD` | `postgres` |
 | `POSTGRES_DATABASE` | `my_store_dev` (test: `my_store_test`) |
 
-Ví dụ:
-
-```bash
-POSTGRES_USERNAME=myuser POSTGRES_PASSWORD=mypass mix setup
-```
-
 ### Tài khoản mẫu (sau khi seed)
 
 - Email: `admin@mystore.vn`
 - Mật khẩu: `password123`
+
+Catalog mẫu gồm 12 sản phẩm thuộc 4 danh mục (điện thoại, máy tính bảng, phụ kiện, nhà thông minh).
 
 ## Kiểm thử
 
 ```bash
 mix test
 ```
-
-(Migration cho test database được chạy tự động bởi alias `mix test`; cần PostgreSQL đang chạy với cấu hình như trên.)
 
 ## Cấu trúc chính
 
@@ -73,26 +69,22 @@ lib/my_store/
   accounts.ex              # Context tài khoản (đăng ký, đăng nhập, cài đặt)
   accounts/user.ex         # Schema + changeset User
   accounts/token.ex        # JWT HS256 (port từ JsonWebToken)
-  catalog.ex               # Context sản phẩm (CRUD)
+  catalog.ex               # Context sản phẩm: CRUD, tìm kiếm/lọc/sắp xếp/phân trang
   catalog/product.ex       # Schema + changeset Product
-  home_content.ex          # Nội dung tĩnh trang chủ (port từ app/views/base)
 lib/my_store_web/
-  router.ex                # Route web + API
+  router.ex                # Route storefront công khai, admin, auth, API
   user_auth.ex             # Session auth (port từ Devise)
   api_auth.ex              # Bearer JWT plug (port từ JwtStrategy)
-  controllers/             # Page, Product, UserSession, UserRegistration, UserSettings, Api::*
-  components/layouts/      # Layout header/footer
-  format.ex                # Format giá tiền / ngày giờ
+  components/
+    store_components.ex    # Product card, helper catalog dùng chung
+    layouts/               # Layout header/footer
+  controllers/
+    page_controller.ex     # Trang chủ storefront
+    catalog_controller.ex  # Catalog công khai + chi tiết sản phẩm
+    product_controller.ex  # CRUD quản trị (/admin/products)
+    api/                   # JSON API
+  format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
 priv/repo/migrations/      # users, products
-priv/repo/seeds.exs        # Dữ liệu mẫu
-assets/css/app.css         # Tailwind + CSS trang chủ/CRUD
+priv/repo/seeds.exs        # Dữ liệu mẫu (12 sản phẩm + admin)
+assets/css/app.css         # Tailwind + CSS storefront/admin
 ```
-
-## Ghi chú chuyển đổi từ Rails
-
-- Devise → session cookie + `bcrypt_elixir` (`MyStoreWeb.UserAuth`).
-- `app/models/product.rb` → `MyStore.Catalog.Product` (giữ nguyên tên cột/bảng `products`).
-- `app/models/user.rb` → `MyStore.Accounts.User` (dùng `hashed_password` theo chuẩn Phoenix).
-- `app/lib/json_web_token.rb` + `config/initializers/jwt_strategy.rb` → `MyStore.Accounts.Token` + `MyStoreWeb.ApiAuth`.
-- `ActiveRecord` → `Ecto`; `ActionController`/ERB → Phoenix controllers/HEEx; `routes.rb` → `router.ex`.
-- Toàn bộ code Ruby/Rails cũ đã được thay thế (lịch sử vẫn còn trong git).

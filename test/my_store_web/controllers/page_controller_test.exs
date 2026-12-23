@@ -1,30 +1,45 @@
 defmodule MyStoreWeb.PageControllerTest do
   use MyStoreWeb.ConnCase
 
-  test "GET / redirects to log in when not authenticated", %{conn: conn} do
-    conn = get(conn, ~p"/")
-    assert redirected_to(conn) == ~p"/users/log-in"
-  end
-
-  test "GET / renders the storefront when authenticated", %{conn: conn} do
+  test "GET / renders the public storefront for guests", %{conn: conn} do
     product = product_fixture(%{product_name: "iPhone 15 Pro Max 256GB"})
-    %{conn: conn} = register_and_log_in_user(%{conn: conn})
 
     conn = get(conn, ~p"/")
     response = html_response(conn, 200)
 
-    assert response =~ "Điện thoại nổi bật nhất"
-    assert response =~ "Nhà thông minh"
-    assert response =~ "Phụ kiện nổi bật"
-    assert response =~ "Sản phẩm trong cửa hàng"
+    assert response =~ "Khám phá công nghệ mới tại MyStore"
+    assert response =~ "Danh mục sản phẩm"
+    assert response =~ "Sản phẩm mới nhất"
+    assert response =~ "Đang giảm giá"
+    assert response =~ "Thương hiệu nổi bật"
+    assert response =~ "Điện thoại"
+    assert response =~ "Apple"
     assert response =~ product.product_name
-    assert response =~ "Quản lý sản phẩm"
+    assert response =~ ~p"/products/#{product.id}"
+    assert response =~ "Đăng nhập"
   end
 
-  test "GET / shows an empty storefront section when there are no products", %{conn: conn} do
+  test "GET / shows the admin link for authenticated users", %{conn: conn} do
     %{conn: conn} = register_and_log_in_user(%{conn: conn})
     conn = get(conn, ~p"/")
     response = html_response(conn, 200)
-    refute response =~ "Sản phẩm trong cửa hàng"
+    assert response =~ "Quản trị"
+    assert response =~ ~p"/admin/products"
+  end
+
+  test "GET / shows an empty state when there are no products", %{conn: conn} do
+    conn = get(conn, ~p"/")
+    response = html_response(conn, 200)
+    assert response =~ "Cửa hàng đang cập nhật sản phẩm"
+    refute response =~ "product-placeholder"
+    refute response =~ "Đang giảm giá"
+  end
+
+  test "GET / hides the discounted section when nothing is discounted", %{conn: conn} do
+    product_fixture(%{product_name: "Không giảm giá", price: "1000000", old_price: "1000000"})
+    conn = get(conn, ~p"/")
+    response = html_response(conn, 200)
+    assert response =~ "Không giảm giá"
+    refute response =~ "Đang giảm giá"
   end
 end

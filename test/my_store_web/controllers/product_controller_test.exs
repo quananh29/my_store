@@ -47,12 +47,12 @@ defmodule MyStoreWeb.ProductControllerTest do
 
   describe "authentication" do
     test "redirects to log in when not authenticated", %{conn: _conn} do
-      conn = get(build_conn(), ~p"/products")
+      conn = get(build_conn(), ~p"/admin/products")
       assert redirected_to(conn) == ~p"/users/log-in"
     end
 
     test "redirects on create when not authenticated", %{conn: _conn} do
-      conn = post(build_conn(), ~p"/products", %{"product" => @create_attrs})
+      conn = post(build_conn(), ~p"/admin/products", %{"product" => @create_attrs})
       assert redirected_to(conn) == ~p"/users/log-in"
       assert Catalog.list_products() == []
     end
@@ -61,7 +61,7 @@ defmodule MyStoreWeb.ProductControllerTest do
   describe "GET /products" do
     test "lists all products", %{conn: conn} do
       product = product_fixture(%{product_name: "Sản phẩm A"})
-      conn = get(conn, ~p"/products")
+      conn = get(conn, ~p"/admin/products")
       response = html_response(conn, 200)
       assert response =~ "Quản lý sản phẩm"
       assert response =~ "Sản phẩm A"
@@ -70,7 +70,7 @@ defmodule MyStoreWeb.ProductControllerTest do
     end
 
     test "shows empty state when there are no products", %{conn: conn} do
-      conn = get(conn, ~p"/products")
+      conn = get(conn, ~p"/admin/products")
       response = html_response(conn, 200)
       assert response =~ "Chưa có sản phẩm nào"
     end
@@ -78,7 +78,7 @@ defmodule MyStoreWeb.ProductControllerTest do
 
   describe "GET /products/new" do
     test "renders the form", %{conn: conn} do
-      conn = get(conn, ~p"/products/new")
+      conn = get(conn, ~p"/admin/products/new")
       response = html_response(conn, 200)
       assert response =~ "Thêm sản phẩm"
       assert response =~ "Tên sản phẩm"
@@ -88,12 +88,12 @@ defmodule MyStoreWeb.ProductControllerTest do
 
   describe "POST /products" do
     test "creates a product and redirects to show", %{conn: conn} do
-      conn = post(conn, ~p"/products", %{"product" => @create_attrs})
+      conn = post(conn, ~p"/admin/products", %{"product" => @create_attrs})
       assert %{id: id} = redirected_params(conn)
-      assert redirected_to(conn) == ~p"/products/#{id}"
+      assert redirected_to(conn) == ~p"/admin/products/#{id}"
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Đã thêm sản phẩm"
 
-      conn = get(conn, ~p"/products/#{id}")
+      conn = get(conn, ~p"/admin/products/#{id}")
       response = html_response(conn, 200)
       assert response =~ "iPhone 15 Pro Max 256GB"
       assert response =~ "29.990.000₫"
@@ -106,7 +106,7 @@ defmodule MyStoreWeb.ProductControllerTest do
     end
 
     test "renders errors for invalid data", %{conn: conn} do
-      conn = post(conn, ~p"/products", %{"product" => @invalid_attrs})
+      conn = post(conn, ~p"/admin/products", %{"product" => @invalid_attrs})
       response = html_response(conn, 200)
       assert response =~ "Không thể tạo sản phẩm"
       assert response =~ "không được để trống"
@@ -116,7 +116,7 @@ defmodule MyStoreWeb.ProductControllerTest do
 
     test "renders errors for a duplicate product name", %{conn: conn} do
       product_fixture(%{product_name: "iPhone 15 Pro Max 256GB"})
-      conn = post(conn, ~p"/products", %{"product" => @create_attrs})
+      conn = post(conn, ~p"/admin/products", %{"product" => @create_attrs})
       response = html_response(conn, 200)
       assert response =~ "đã tồn tại"
     end
@@ -125,7 +125,7 @@ defmodule MyStoreWeb.ProductControllerTest do
   describe "GET /products/:id" do
     test "shows the product", %{conn: conn} do
       product = product_fixture(%{product_name: "Sản phẩm chi tiết"})
-      conn = get(conn, ~p"/products/#{product.id}")
+      conn = get(conn, ~p"/admin/products/#{product.id}")
       response = html_response(conn, 200)
       assert response =~ "Sản phẩm chi tiết"
       assert response =~ "Mã sản phẩm ##{product.id}"
@@ -135,7 +135,7 @@ defmodule MyStoreWeb.ProductControllerTest do
 
     test "returns 404 when the product does not exist", %{conn: conn} do
       assert_error_sent 404, fn ->
-        get(conn, ~p"/products/999999")
+        get(conn, ~p"/admin/products/999999")
       end
     end
   end
@@ -143,7 +143,7 @@ defmodule MyStoreWeb.ProductControllerTest do
   describe "GET /products/:id/edit" do
     test "renders the edit form", %{conn: conn} do
       product = product_fixture(%{product_name: "Sản phẩm cần sửa"})
-      conn = get(conn, ~p"/products/#{product.id}/edit")
+      conn = get(conn, ~p"/admin/products/#{product.id}/edit")
       response = html_response(conn, 200)
       assert response =~ "Sửa sản phẩm"
       assert response =~ "Sản phẩm cần sửa"
@@ -153,8 +153,8 @@ defmodule MyStoreWeb.ProductControllerTest do
   describe "PUT /products/:id" do
     test "updates the product", %{conn: conn} do
       product = product_fixture()
-      conn = put(conn, ~p"/products/#{product.id}", %{"product" => @update_attrs})
-      assert redirected_to(conn) == ~p"/products/#{product.id}"
+      conn = put(conn, ~p"/admin/products/#{product.id}", %{"product" => @update_attrs})
+      assert redirected_to(conn) == ~p"/admin/products/#{product.id}"
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Đã cập nhật sản phẩm"
 
       product = Catalog.get_product!(product.id)
@@ -166,7 +166,7 @@ defmodule MyStoreWeb.ProductControllerTest do
 
     test "renders errors for invalid data", %{conn: conn} do
       product = product_fixture()
-      conn = put(conn, ~p"/products/#{product.id}", %{"product" => @invalid_attrs})
+      conn = put(conn, ~p"/admin/products/#{product.id}", %{"product" => @invalid_attrs})
       response = html_response(conn, 200)
       assert response =~ "Không thể cập nhật sản phẩm"
       assert response =~ "không được để trống"
@@ -176,15 +176,15 @@ defmodule MyStoreWeb.ProductControllerTest do
   describe "DELETE /products/:id" do
     test "deletes the product", %{conn: conn} do
       product = product_fixture()
-      conn = delete(conn, ~p"/products/#{product.id}")
-      assert redirected_to(conn) == ~p"/products"
+      conn = delete(conn, ~p"/admin/products/#{product.id}")
+      assert redirected_to(conn) == ~p"/admin/products"
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Đã xoá sản phẩm"
       refute Catalog.get_product(product.id)
     end
 
     test "returns 404 for a missing product", %{conn: conn} do
       assert_error_sent 404, fn ->
-        delete(conn, ~p"/products/999999")
+        delete(conn, ~p"/admin/products/999999")
       end
     end
   end
@@ -195,6 +195,6 @@ defmodule MyStoreWeb.ProductControllerTest do
     assert %Product{}.category == 1
     assert %Product{}.ram == 2
     assert %Product{}.installment == true
-    assert get(conn, ~p"/products/new").status == 200
+    assert get(conn, ~p"/admin/products/new").status == 200
   end
 end

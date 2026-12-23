@@ -4,27 +4,37 @@
       <img src={~p"/images/logo.png"} alt="MyStore" class="site-logo" />
     </a>
 
-    <nav class="site-nav">
-      <div :if={assigns[:current_user]} class="site-nav-auth">
-        <.link href={~p"/"} class="nav-btn nav-btn-light">Trang chủ</.link>
-        <.link href={~p"/products"} class="nav-btn nav-btn-light">Quản lý sản phẩm</.link>
-        <.link href={~p"/products/new"} class="nav-btn nav-btn-light">+ Thêm sản phẩm</.link>
-        <.link href={~p"/users/settings"} class="nav-user" title="Cài đặt tài khoản">
-          {user_label(@current_user)}
-        </.link>
-        <.link
-          href={~p"/users/log-out"}
-          method="delete"
-          class="nav-btn nav-btn-danger"
-        >
-          Đăng xuất
-        </.link>
-      </div>
-      <div :if={!assigns[:current_user]} class="site-nav-guest">
-        <.link href={~p"/users/log-in"} class="nav-btn nav-btn-light">Đăng nhập</.link>
-        <.link href={~p"/users/register"} class="nav-btn nav-btn-light">Đăng ký</.link>
-      </div>
+    <nav class="site-nav-main" aria-label="Danh mục chính">
+      <.link href={~p"/"} class="nav-link">Trang chủ</.link>
+      <.link href={~p"/catalog"} class="nav-link">Sản phẩm</.link>
+      <.link href={catalog_path(%{"category" => 1})} class="nav-link">Điện thoại</.link>
+      <.link href={catalog_path(%{"category" => 3})} class="nav-link">Phụ kiện</.link>
     </nav>
+
+    <form action={~p"/catalog"} method="get" class="header-search" role="search">
+      <input
+        type="search"
+        name="q"
+        placeholder="Tìm sản phẩm..."
+        aria-label="Tìm kiếm sản phẩm"
+      />
+      <button type="submit" aria-label="Tìm kiếm">Tìm</button>
+    </form>
+
+    <div :if={assigns[:current_user]} class="site-nav-auth">
+      <.link href={~p"/admin/products"} class="nav-btn nav-btn-light">Quản trị</.link>
+      <.link href={~p"/users/settings"} class="nav-user" title="Cài đặt tài khoản">
+        {user_label(@current_user)}
+      </.link>
+      <.link href={~p"/users/log-out"} method="delete" class="nav-btn nav-btn-danger">
+        Đăng xuất
+      </.link>
+    </div>
+
+    <div :if={!assigns[:current_user]} class="site-nav-guest">
+      <.link href={~p"/users/log-in"} class="nav-btn nav-btn-light">Đăng nhập</.link>
+      <.link href={~p"/users/register"} class="nav-btn nav-btn-light">Đăng ký</.link>
+    </div>
   </div>
 </header>
 
@@ -37,36 +47,34 @@
   <div class="footer-container">
     <div class="footer-grid">
       <div class="footer-col">
-        <h3>Services</h3>
+        <h3>MyStore</h3>
+        <p class="footer-about-text">
+          Cửa hàng điện tử chính hãng: điện thoại, máy tính bảng, phụ kiện và nhà thông minh.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h3>Mua sắm</h3>
         <ul>
-          <li><a href="#">Web design</a></li>
-          <li><a href="#">Development</a></li>
-          <li><a href="#">Hosting</a></li>
+          <li><a href={~p"/catalog"}>Tất cả sản phẩm</a></li>
+          <li><a href={catalog_path(%{"category" => 1})}>Điện thoại</a></li>
+          <li><a href={catalog_path(%{"category" => 3})}>Phụ kiện</a></li>
+          <li><a href={catalog_path(%{"category" => 4})}>Nhà thông minh</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h3>About</h3>
+        <h3>Hỗ trợ</h3>
         <ul>
-          <li><a href="#">Company</a></li>
-          <li><a href="#">Team</a></li>
-          <li><a href="#">Careers</a></li>
+          <li><a href={~p"/catalog"}>Tìm kiếm sản phẩm</a></li>
+          <li><a href={~p"/users/settings"}>Tài khoản</a></li>
         </ul>
       </div>
-      <div class="footer-col footer-about">
-        <h3>Company Name</h3>
-        <p>
-          Praesent sed lobortis mi. Suspendisse vel placerat ligula. Vivamus ac sem lacus.
-          Ut vehicula rhoncus elementum. Etiam quis tristique lectus. Aliquam in arcu eget
-          velit pulvinar dictum vel in justo.
-        </p>
-      </div>
       <div class="footer-col footer-social">
+        <h3>Kết nối</h3>
         <a href="#" aria-label="Facebook">Facebook</a>
-        <a href="#" aria-label="Twitter">Twitter</a>
-        <a href="#" aria-label="Snapchat">Snapchat</a>
         <a href="#" aria-label="Instagram">Instagram</a>
+        <a href="#" aria-label="YouTube">YouTube</a>
       </div>
     </div>
-    <p class="footer-copyright">By QuanDaiBang ♥ © 2024</p>
+    <p class="footer-copyright">By QuanDaiBang © 2024 - 2026</p>
   </div>
 </footer>

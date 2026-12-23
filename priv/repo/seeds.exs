@@ -44,17 +44,59 @@ if Repo.aggregate(Product, :count) == 0 do
       installment: true
     },
     %{
-      product_name: "Xiaomi Redmi Note 13 Pro 256GB",
+      product_name: "Xiaomi 14 5G 256GB",
       category: 1,
       brand: 3,
-      price: "7290000",
-      old_price: "8290000",
+      price: "18990000",
+      old_price: "20990000",
       stock_status: 0,
       new_status: 1,
-      screen_size: ~s(6.67"),
+      screen_size: ~s(6.36"),
       refresh_rate: "120Hz",
-      ram: 8,
+      ram: 12,
       storage: 256,
+      installment: true
+    },
+    %{
+      product_name: "Sony Xperia 1 VI 256GB",
+      category: 1,
+      brand: 4,
+      price: "25990000",
+      old_price: "27990000",
+      stock_status: 1,
+      new_status: 0,
+      screen_size: ~s(6.5"),
+      refresh_rate: "120Hz",
+      ram: 12,
+      storage: 256,
+      installment: true
+    },
+    %{
+      product_name: "iPad Air 11 M2 128GB",
+      category: 2,
+      brand: 1,
+      price: "16990000",
+      old_price: "18990000",
+      stock_status: 0,
+      new_status: 1,
+      screen_size: ~s(11"),
+      refresh_rate: "60Hz",
+      ram: 8,
+      storage: 128,
+      installment: true
+    },
+    %{
+      product_name: "Samsung Galaxy Tab S9 FE 128GB",
+      category: 2,
+      brand: 2,
+      price: "10990000",
+      old_price: "12490000",
+      stock_status: 0,
+      new_status: 0,
+      screen_size: ~s(10.9"),
+      refresh_rate: "90Hz",
+      ram: 6,
+      storage: 128,
       installment: true
     },
     %{
@@ -68,12 +110,52 @@ if Repo.aggregate(Product, :count) == 0 do
       installment: true
     },
     %{
+      product_name: "Tai nghe chống ồn Sony WH-1000XM5",
+      category: 3,
+      brand: 4,
+      price: "7990000",
+      old_price: "8990000",
+      stock_status: 0,
+      new_status: 1,
+      installment: true
+    },
+    %{
+      product_name: "Sạc dự phòng Anker PowerCore 20000mAh",
+      category: 3,
+      brand: 4,
+      price: "1290000",
+      old_price: "1590000",
+      stock_status: 0,
+      new_status: 0,
+      installment: true
+    },
+    %{
       product_name: "Robot hút bụi Dreame D9 Max",
       category: 4,
       brand: 3,
       price: "4890000",
       old_price: "5990000",
       stock_status: 2,
+      new_status: 0,
+      installment: true
+    },
+    %{
+      product_name: "Máy lọc không khí Xiaomi Smart Air Purifier 4 Lite",
+      category: 4,
+      brand: 3,
+      price: "2990000",
+      old_price: "3490000",
+      stock_status: 0,
+      new_status: 1,
+      installment: true
+    },
+    %{
+      product_name: "Camera an ninh Xiaomi C400",
+      category: 4,
+      brand: 3,
+      price: "1290000",
+      old_price: "1490000",
+      stock_status: 0,
       new_status: 0,
       installment: true
     }

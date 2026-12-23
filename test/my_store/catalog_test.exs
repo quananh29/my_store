@@ -121,4 +121,167 @@ defmodule MyStore.CatalogTest do
       assert Product.category_label(nil) == ""
     end
   end
+
+  describe "storefront browsing" do
+    test "search_products/1 filters by case-insensitive name search" do
+      phone = product_fixture(%{product_name: "iPhone 15 Pro Max"})
+      _tablet = product_fixture(%{product_name: "Samsung Galaxy Tab S9"})
+
+      result = Catalog.search_products(%{"q" => "IPHONE"})
+      assert [%{id: id}] = result.products
+      assert id == phone.id
+      assert result.total == 1
+    end
+
+    test "search_products/1 escapes SQL LIKE wildcards" do
+      product_fixture(%{product_name: "iPhone 15"})
+      result = Catalog.search_products(%{"q" => "%"})
+      assert result.products == []
+      assert result.total == 0
+    end
+
+    test "search_products/1 filters by category, brand and price range" do
+      cheap_phone =
+        product_fixture(%{
+          product_name: "Phone cheap",
+          category: 1,
+          brand: 1,
+          price: "500000",
+          old_price: "700000"
+        })
+
+      mid_phone =
+        product_fixture(%{
+          product_name: "Phone mid",
+          category: 1,
+          brand: 2,
+          price: "1500000",
+          old_price: "2000000"
+        })
+
+      premium_accessory =
+        product_fixture(%{
+          product_name: "Accessory premium",
+          category: 3,
+          brand: 2,
+          price: "1500000",
+          old_price: "2000000"
+        })
+
+      result =
+        Catalog.search_products(%{
+          "category" => "1",
+          "brand" => "2",
+          "min_price" => "1000000",
+          "max_price" => "1600000"
+        })
+
+      assert Enum.map(result.products, & &1.id) == [mid_phone.id]
+      refute Enum.any?(result.products, &(&1.id == cheap_phone.id))
+      refute Enum.any?(result.products, &(&1.id == premium_accessory.id))
+    end
+
+    test "search_products/1 sorts by price and name" do
+      expensive = product_fixture(%{product_name: "Zeta phone", price: "9000000"})
+      cheap = product_fixture(%{product_name: "Alpha phone", price: "1000000"})
+      middle = product_fixture(%{product_name: "Mid phone", price: "4000000"})
+
+      assert Enum.map(Catalog.search_products(%{"sort" => "price_asc"}).products, & &1.id) == [
+               cheap.id,
+               middle.id,
+               expensive.id
+             ]
+
+      assert Enum.map(Catalog.search_products(%{"sort" => "price_desc"}).products, & &1.id) == [
+               expensive.id,
+               middle.id,
+               cheap.id
+             ]
+
+      assert Enum.map(Catalog.search_products(%{"sort" => "name_asc"}).products, & &1.id) == [
+               cheap.id,
+               middle.id,
+               expensive.id
+             ]
+    end
+
+    test "search_products/1 paginates and clamps out-of-range pages" do
+      ids =
+        for index <- 1..10 do
+          product_fixture(%{product_name: "Paginated #{index}"}).id
+        end
+
+      first_page = Catalog.search_products(%{})
+      assert length(first_page.products) == 9
+      assert first_page.total == 10
+      assert first_page.total_pages == 2
+      assert first_page.page == 1
+
+      second_page = Catalog.search_products(%{"page" => "2"})
+      assert length(second_page.products) == 1
+      assert second_page.page == 2
+      assert List.last(second_page.products).id in ids
+
+      clamped = Catalog.search_products(%{"page" => "99"})
+      assert clamped.page == 2
+      assert length(clamped.products) == 1
+    end
+
+    test "search_products/1 ignores invalid filters and falls back to defaults" do
+      _product = product_fixture(%{product_name: "Fallback phone"})
+
+      result =
+        Catalog.search_products(%{
+          "category" => "abc",
+          "brand" => "-3",
+          "min_price" => "-10",
+          "max_price" => "not-a-number",
+          "sort" => "drop table",
+          "page" => "-2"
+        })
+
+      assert result.page == 1
+      assert length(result.products) == 1
+      assert result.filters["category"] == ""
+      assert result.filters["brand"] == ""
+      assert result.filters["min_price"] == ""
+      assert result.filters["max_price"] == ""
+      assert result.filters["sort"] == "newest"
+    end
+
+    test "discounted_products/1 returns only products with lower current price" do
+      discounted = product_fixture(%{product_name: "Sale", price: "900000", old_price: "1000000"})
+
+      _regular =
+        product_fixture(%{product_name: "Regular", price: "1000000", old_price: "1000000"})
+
+      assert Enum.map(Catalog.discounted_products(5), & &1.id) == [discounted.id]
+    end
+
+    test "related_products/2 returns products in the same category except itself" do
+      phone = product_fixture(%{product_name: "Phone 1", category: 1})
+      related = product_fixture(%{product_name: "Phone 2", category: 1})
+      _tablet = product_fixture(%{product_name: "Tablet", category: 2})
+
+      assert Enum.map(Catalog.related_products(phone, 4), & &1.id) == [related.id]
+    end
+
+    test "category_counts/0 and brand_counts/0 group products" do
+      product_fixture(%{category: 1, brand: 1})
+      product_fixture(%{category: 1, brand: 2})
+      product_fixture(%{category: 3, brand: 1})
+
+      assert Catalog.category_counts() == %{1 => 2, 3 => 1}
+      assert Catalog.brand_counts() == %{1 => 2, 2 => 1}
+    end
+
+    test "get_product_by_id!/1 supports malformed ids" do
+      product = product_fixture()
+      assert Catalog.get_product_by_id!(Integer.to_string(product.id)).id == product.id
+
+      assert_raise Ecto.NoResultsError, fn ->
+        Catalog.get_product_by_id!("not-a-number")
+      end
+    end
+  end
 end

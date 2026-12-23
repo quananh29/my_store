@@ -6,14 +6,14 @@
     </div>
     <div class="crud-actions">
       <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
-      <.link href={~p"/products/new"} class="btn-primary">+ Thêm sản phẩm</.link>
+      <.link href={~p"/admin/products/new"} class="btn-primary">+ Thêm sản phẩm</.link>
     </div>
   </div>
 
   <div :if={@products == []} class="empty-state">
     <p class="empty-title">Chưa có sản phẩm nào.</p>
     <p class="empty-text">Bắt đầu quản lý cửa hàng bằng cách thêm sản phẩm đầu tiên.</p>
-    <.link href={~p"/products/new"} class="btn-primary">+ Thêm sản phẩm</.link>
+    <.link href={~p"/admin/products/new"} class="btn-primary">+ Thêm sản phẩm</.link>
   </div>
 
   <div :if={@products != []} class="table-wrapper">
@@ -36,7 +36,7 @@
         <tr :for={product <- @products}>
           <td class="text-zinc-500">{product.id}</td>
           <td>
-            <.link href={~p"/products/#{product.id}"} class="product-link">
+            <.link href={~p"/admin/products/#{product.id}"} class="product-link">
               {product.product_name}
             </.link>
           </td>
@@ -57,10 +57,10 @@
           <td>{if product.installment, do: "Có", else: "Không"}</td>
           <td class="whitespace-nowrap">{datetime(product.updated_at)}</td>
           <td class="table-actions">
-            <.link href={~p"/products/#{product.id}"} class="btn-sm">Xem</.link>
-            <.link href={~p"/products/#{product.id}/edit"} class="btn-sm">Sửa</.link>
+            <.link href={~p"/admin/products/#{product.id}"} class="btn-sm">Xem</.link>
+            <.link href={~p"/admin/products/#{product.id}/edit"} class="btn-sm">Sửa</.link>
             <.link
-              href={~p"/products/#{product.id}"}
+              href={~p"/admin/products/#{product.id}"}
               method="delete"
               data-confirm="Bạn có chắc muốn xoá sản phẩm này?"
               class="btn-sm btn-danger"

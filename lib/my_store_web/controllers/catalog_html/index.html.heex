@@ -1,0 +1,170 @@
+<div class="catalog-container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <.link href={~p"/"}>Trang chủ</.link>
+    <span class="breadcrumb-sep">/</span>
+    <span>Sản phẩm</span>
+  </nav>
+
+  <div class="catalog-header">
+    <div>
+      <h1 class="catalog-title">Sản phẩm</h1>
+      <p class="catalog-count">
+        Tìm thấy <strong>{@pagination.total}</strong>
+        sản phẩm <span :if={@filters["q"] != ""}>cho từ khoá “{@filters["q"]}”</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="catalog-layout">
+    <aside class="catalog-sidebar">
+      <form action={~p"/catalog"} method="get" class="filter-form">
+        <div class="filter-group">
+          <label for="catalog-q" class="filter-label">Tìm kiếm</label>
+          <input
+            id="catalog-q"
+            type="search"
+            name="q"
+            value={@filters["q"]}
+            class="filter-input"
+            placeholder="Tên sản phẩm..."
+          />
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Danh mục</span>
+          <label class="filter-option">
+            <input
+              type="radio"
+              name="category"
+              value=""
+              checked={@filters["category"] == ""}
+            />
+            <span>Tất cả</span>
+          </label>
+          <label :for={{label, value} <- @categories} class="filter-option">
+            <input
+              type="radio"
+              name="category"
+              value={value}
+              checked={@filters["category"] == to_string(value)}
+            />
+            <span>{label}</span>
+            <em>{Map.get(@category_counts, value, 0)}</em>
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Thương hiệu</span>
+          <label class="filter-option">
+            <input type="radio" name="brand" value="" checked={@filters["brand"] == ""} />
+            <span>Tất cả</span>
+          </label>
+          <label :for={{label, value} <- @brands} class="filter-option">
+            <input
+              type="radio"
+              name="brand"
+              value={value}
+              checked={@filters["brand"] == to_string(value)}
+            />
+            <span>{label}</span>
+            <em>{Map.get(@brand_counts, value, 0)}</em>
+          </label>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Khoảng giá (₫)</span>
+          <div class="price-range">
+            <input
+              type="number"
+              name="min_price"
+              min="0"
+              step="100000"
+              value={@filters["min_price"]}
+              class="filter-input"
+              placeholder="Từ"
+              aria-label="Giá từ"
+            />
+            <span>—</span>
+            <input
+              type="number"
+              name="max_price"
+              min="0"
+              step="100000"
+              value={@filters["max_price"]}
+              class="filter-input"
+              placeholder="Đến"
+              aria-label="Giá đến"
+            />
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label for="catalog-sort" class="filter-label">Sắp xếp</label>
+          <select id="catalog-sort" name="sort" class="filter-select">
+            <option
+              :for={{value, label} <- @sort_options}
+              value={value}
+              selected={@filters["sort"] == value}
+            >
+              {label}
+            </option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn-primary">Áp dụng</button>
+          <.link href={~p"/catalog"} class="btn-secondary">Xoá lọc</.link>
+        </div>
+      </form>
+    </aside>
+
+    <div class="catalog-results">
+      <div :if={@products == []} class="empty-state">
+        <p class="empty-title">Không tìm thấy sản phẩm phù hợp</p>
+        <p class="empty-text">Thử thay đổi từ khoá hoặc bộ lọc để xem thêm sản phẩm.</p>
+        <.link href={~p"/catalog"} class="btn-primary">Xem tất cả sản phẩm</.link>
+      </div>
+
+      <div :if={@products != []} class="list-products catalog-grid">
+        <.store_product_card :for={product <- @products} product={product} />
+      </div>
+
+      <nav
+        :if={@pagination.total_pages > 1}
+        class="pagination"
+        aria-label="Phân trang sản phẩm"
+      >
+        <.link
+          :if={@pagination.page > 1}
+          href={catalog_path(@filters, @pagination.page - 1)}
+          class="page-link"
+        >
+          &larr; Trước
+        </.link>
+        <span :if={@pagination.page == 1} class="page-link disabled">&larr; Trước</span>
+
+        <.link
+          :for={page <- page_numbers(@pagination.page, @pagination.total_pages)}
+          href={catalog_path(@filters, page)}
+          class={["page-link", page == @pagination.page && "active"]}
+        >
+          {page}
+        </.link>
+
+        <.link
+          :if={@pagination.page < @pagination.total_pages}
+          href={catalog_path(@filters, @pagination.page + 1)}
+          class="page-link"
+        >
+          Sau &rarr;
+        </.link>
+        <span
+          :if={@pagination.page == @pagination.total_pages}
+          class="page-link disabled"
+        >
+          Sau &rarr;
+        </span>
+      </nav>
+    </div>
+  </div>
+</div>
