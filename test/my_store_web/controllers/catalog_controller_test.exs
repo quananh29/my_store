@@ -149,16 +149,19 @@ defmodule MyStoreWeb.CatalogControllerTest do
       assert response =~ "256 GB"
       assert response =~ "Còn hàng"
       assert response =~ "Hỗ trợ trả góp 0%"
+      assert response =~ "Thêm vào giỏ hàng"
+      assert response =~ ~p"/cart/items"
       assert response =~ "Sản phẩm cùng danh mục"
       assert response =~ related.product_name
       refute response =~ unrelated.product_name
     end
 
-    test "shows out of stock status", %{conn: conn} do
+    test "shows out of stock status without add-to-cart action", %{conn: conn} do
       product = product_fixture(%{product_name: "Hết hàng", stock_status: 1})
       conn = get(conn, ~p"/products/#{product.id}")
       response = html_response(conn, 200)
       assert response =~ "Hết hàng"
+      refute response =~ "Thêm vào giỏ hàng"
     end
 
     test "returns 404 for a missing product", %{conn: conn} do

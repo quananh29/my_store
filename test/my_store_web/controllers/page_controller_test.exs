@@ -16,6 +16,8 @@ defmodule MyStoreWeb.PageControllerTest do
     assert response =~ "Apple"
     assert response =~ product.product_name
     assert response =~ ~p"/products/#{product.id}"
+    assert response =~ "Thêm vào giỏ"
+    assert response =~ ~p"/cart/items"
     assert response =~ "Đăng nhập"
   end
 
