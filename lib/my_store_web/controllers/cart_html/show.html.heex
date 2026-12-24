@@ -1,0 +1,131 @@
+<div class="catalog-container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <.link href={~p"/"}>Trang chủ</.link>
+    <span class="breadcrumb-sep">/</span>
+    <.link href={~p"/catalog"}>Sản phẩm</.link>
+    <span class="breadcrumb-sep">/</span>
+    <span>Giỏ hàng</span>
+  </nav>
+
+  <div class="catalog-header">
+    <h1 class="catalog-title">Giỏ hàng của bạn</h1>
+    <p :if={@cart.items != []} class="catalog-count">
+      Có <strong>{@cart.total_quantity}</strong> sản phẩm trong giỏ hàng
+    </p>
+  </div>
+
+  <div :if={@cart.items == []} class="empty-state">
+    <p class="empty-title">Giỏ hàng đang trống</p>
+    <p class="empty-text">
+      Hãy khám phá các sản phẩm công nghệ mới nhất và thêm vào giỏ hàng nhé.
+    </p>
+    <.link href={~p"/catalog"} class="btn-primary">Khám phá sản phẩm</.link>
+  </div>
+
+  <div :if={@cart.items != []} class="cart-layout">
+    <div class="cart-items">
+      <div :if={@cart.unavailable_count > 0} class="cart-warning" role="alert">
+        Một số sản phẩm trong giỏ hàng hiện không còn hàng. Vui lòng xoá hoặc cập nhật
+        trước khi thanh toán.
+      </div>
+
+      <div :for={item <- @cart.items} class="cart-item">
+        <div class="cart-item-media">
+          <div class="cart-placeholder">
+            <span>{product_initial(item.product.product_name)}</span>
+          </div>
+        </div>
+
+        <div class="cart-item-info">
+          <p class="product-meta">
+            {Product.brand_label(item.product.brand)} · {Product.category_label(
+              item.product.category
+            )}
+          </p>
+          <.link href={~p"/products/#{item.product.id}"} class="cart-item-name">
+            {item.product.product_name}
+          </.link>
+          <div class="cart-item-status">
+            <span class={[
+              "badge",
+              item.product.stock_status == 0 && "badge-green",
+              item.product.stock_status == 1 && "badge-red",
+              item.product.stock_status == 2 && "badge-amber"
+            ]}>
+              {Product.stock_status_label(item.product.stock_status)}
+            </span>
+          </div>
+          <p class="cart-unit-price">Đơn giá: {price(item.unit_price)}</p>
+        </div>
+
+        <div class="cart-item-quantity">
+          <form
+            action={~p"/cart/items/#{item.product.id}"}
+            method="post"
+            class="cart-quantity-form"
+          >
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="_method" value="put" />
+            <label for={"cart-qty-#{item.product.id}"} class="cart-qty-label">
+              Số lượng
+            </label>
+            <div class="cart-qty-controls">
+              <input
+                id={"cart-qty-#{item.product.id}"}
+                type="number"
+                name="quantity"
+                value={item.quantity}
+                min="1"
+                max={Cart.max_quantity()}
+                class="filter-input cart-qty-input"
+              />
+              <button type="submit" class="btn-sm">Cập nhật</button>
+            </div>
+          </form>
+
+          <form action={~p"/cart/items/#{item.product.id}"} method="post">
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="_method" value="delete" />
+            <button type="submit" class="btn-sm btn-danger">Xoá</button>
+          </form>
+        </div>
+
+        <div class="cart-item-subtotal">
+          <span class="cart-subtotal-label">Thành tiền</span>
+          <span class="cart-subtotal-value">{price(item.subtotal)}</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="cart-summary">
+      <h2>Tóm tắt đơn hàng</h2>
+
+      <div class="summary-row">
+        <span>Tạm tính ({@cart.total_quantity} sản phẩm)</span>
+        <strong>{price(@cart.subtotal)}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Phí vận chuyển</span>
+        <span>Tính khi thanh toán</span>
+      </div>
+      <div class="summary-total">
+        <span>Tổng cộng</span>
+        <strong>{price(@cart.subtotal)}</strong>
+      </div>
+
+      <p class="cart-checkout-note">
+        Bước thanh toán và đặt hàng sẽ được cập nhật trong phiên bản tiếp theo.
+      </p>
+
+      <.link href={~p"/catalog"} class="btn-secondary cart-continue">
+        &larr; Tiếp tục mua sắm
+      </.link>
+
+      <form action={~p"/cart"} method="post" class="cart-clear-form">
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+        <input type="hidden" name="_method" value="delete" />
+        <button type="submit" class="btn-clear-cart">Xoá toàn bộ giỏ hàng</button>
+      </form>
+    </aside>
+  </div>
+</div>

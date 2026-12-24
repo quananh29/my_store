@@ -21,6 +21,14 @@
       <button type="submit" aria-label="Tìm kiếm">Tìm</button>
     </form>
 
+    <.link href={~p"/cart"} class="nav-cart" aria-label="Giỏ hàng">
+      <span class="nav-cart-icon" aria-hidden="true">🛒</span>
+      <span class="nav-cart-label">Giỏ hàng</span>
+      <span :if={(assigns[:cart_count] || 0) > 0} class="cart-badge">
+        {assigns[:cart_count] || 0}
+      </span>
+    </.link>
+
     <div :if={assigns[:current_user]} class="site-nav-auth">
       <.link href={~p"/admin/products"} class="nav-btn nav-btn-light">Quản trị</.link>
       <.link href={~p"/users/settings"} class="nav-user" title="Cài đặt tài khoản">
