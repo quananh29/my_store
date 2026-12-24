@@ -3,6 +3,7 @@ defmodule MyStoreWeb.CatalogHTML do
 
   import MyStoreWeb.Format
 
+  alias MyStore.Cart
   alias MyStore.Catalog.Product
 
   embed_templates "catalog_html/*"
