@@ -107,6 +107,34 @@
       </div>
 
       <div class="detail-actions">
+        <form
+          :if={@product.stock_status == 0}
+          action={~p"/cart/items"}
+          method="post"
+          class="detail-add-cart"
+        >
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="product_id" value={@product.id} />
+          <input type="hidden" name="return_to" value={~p"/products/#{@product.id}"} />
+          <div class="detail-qty-field">
+            <label for="detail-quantity" class="cart-qty-label">Số lượng</label>
+            <input
+              id="detail-quantity"
+              type="number"
+              name="quantity"
+              value="1"
+              min="1"
+              max={Cart.max_quantity()}
+              class="filter-input detail-qty-input"
+            />
+          </div>
+          <button type="submit" class="btn-primary">Thêm vào giỏ hàng</button>
+        </form>
+
+        <span :if={@product.stock_status != 0} class="btn-secondary disabled">
+          {Product.stock_status_label(@product.stock_status)}
+        </span>
+
         <.link href={~p"/catalog"} class="btn-secondary">&larr; Tiếp tục xem sản phẩm</.link>
       </div>
     </div>

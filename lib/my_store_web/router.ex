@@ -11,6 +11,7 @@ defmodule MyStoreWeb.Router do
     plug :protect_from_forgery
     plug :put_secure_browser_headers
     plug :fetch_current_user
+    plug MyStoreWeb.CartSession
   end
 
   pipeline :api do
@@ -27,6 +28,11 @@ defmodule MyStoreWeb.Router do
     get "/", PageController, :home
     get "/catalog", CatalogController, :index
     get "/products/:id", CatalogController, :show
+    get "/cart", CartController, :show
+    post "/cart/items", CartController, :add
+    put "/cart/items/:product_id", CartController, :update
+    delete "/cart/items/:product_id", CartController, :remove
+    delete "/cart", CartController, :clear
   end
 
   scope "/", MyStoreWeb do

@@ -5,6 +5,7 @@ defmodule MyStoreWeb.StoreComponents do
   use Phoenix.Component
   use MyStoreWeb, :verified_routes
 
+  import Phoenix.Controller, only: [get_csrf_token: 0]
   import MyStoreWeb.Format
 
   alias MyStore.Catalog.Product
@@ -86,6 +87,22 @@ defmodule MyStoreWeb.StoreComponents do
           <.link href={~p"/products/#{@product.id}"} class="card-detail-link">
             Xem chi tiết &rarr;
           </.link>
+
+          <form
+            :if={@product.stock_status == 0}
+            action={~p"/cart/items"}
+            method="post"
+            class="card-add-cart-form"
+          >
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="product_id" value={@product.id} />
+            <input type="hidden" name="quantity" value="1" />
+            <button type="submit" class="btn-add-cart">Thêm vào giỏ</button>
+          </form>
+
+          <span :if={@product.stock_status != 0} class="btn-add-cart disabled">
+            {Product.stock_status_label(@product.stock_status)}
+          </span>
         </div>
       </div>
     </div>
