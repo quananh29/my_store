@@ -9,10 +9,13 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - `/catalog`: danh sách sản phẩm công khai, tìm kiếm theo tên, lọc theo danh mục/thương hiệu/khoảng giá, sắp xếp và phân trang.
   - `/products/:id`: trang chi tiết sản phẩm công khai với thông số, giá/giảm giá, tình trạng kho, sản phẩm cùng danh mục.
   - Tách khu vực quản trị sản phẩm sang `/admin/products` (yêu cầu đăng nhập); giữ nguyên JSON API + JWT.
+- [x] **Ngày 2 — Giỏ hàng**
+  - Thêm sản phẩm vào giỏ từ product card và trang chi tiết.
+  - Trang `/cart`: xem giỏ, cập nhật số lượng, xoá từng sản phẩm, xoá toàn bộ.
+  - Giỏ lưu trong session, badge số lượng trên header, cảnh báo sản phẩm hết hàng.
 
 ## Kế hoạch tiếp theo
 
-- [ ] **Giỏ hàng**: thêm/xem/cập nhật số lượng/xoá sản phẩm, lưu giỏ trong session.
 - [ ] **Đặt hàng & thanh toán**: form thông tin khách hàng, tạo đơn hàng, trừ tồn kho, trang xác nhận đơn.
 - [ ] **Quản lý đơn hàng**: danh sách/chi tiết/cập nhật trạng thái đơn cho quản trị viên.
 - [ ] **Tài khoản khách hàng**: lịch sử đơn hàng, phân quyền admin/customer.

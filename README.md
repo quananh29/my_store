@@ -8,6 +8,7 @@
   - Trang chủ `/`: hero tìm kiếm, danh mục sản phẩm, sản phẩm mới nhất, sản phẩm đang giảm giá, thương hiệu nổi bật.
   - Catalog `/catalog`: tìm kiếm theo tên, lọc theo danh mục/thương hiệu/khoảng giá, sắp xếp (mới nhất, giá tăng/giảm, tên A-Z) và phân trang.
   - Chi tiết sản phẩm `/products/:id`: giá, giảm giá, thông số kỹ thuật, tình trạng kho, sản phẩm cùng danh mục.
+- **Giỏ hàng** (`/cart`, session-based): thêm sản phẩm từ card/chi tiết, cập nhật số lượng, xoá sản phẩm, xoá toàn bộ, badge số lượng trên header, cảnh báo hàng không khả dụng.
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu đăng nhập): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
 - **Xác thực người dùng**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản.
 - **JSON API + JWT**:
@@ -69,11 +70,13 @@ lib/my_store/
   accounts.ex              # Context tài khoản (đăng ký, đăng nhập, cài đặt)
   accounts/user.ex         # Schema + changeset User
   accounts/token.ex        # JWT HS256 (port từ JsonWebToken)
+  cart.ex                  # Giỏ hàng: thêm/cập nhật/xoá, tính tạm tính từ DB
   catalog.ex               # Context sản phẩm: CRUD, tìm kiếm/lọc/sắp xếp/phân trang
   catalog/product.ex       # Schema + changeset Product
 lib/my_store_web/
   router.ex                # Route storefront công khai, admin, auth, API
   user_auth.ex             # Session auth (port từ Devise)
+  cart_session.ex          # Plug nạp/ghi giỏ hàng trong session
   api_auth.ex              # Bearer JWT plug (port từ JwtStrategy)
   components/
     store_components.ex    # Product card, helper catalog dùng chung
@@ -81,6 +84,7 @@ lib/my_store_web/
   controllers/
     page_controller.ex     # Trang chủ storefront
     catalog_controller.ex  # Catalog công khai + chi tiết sản phẩm
+    cart_controller.ex     # Giỏ hàng (session)
     product_controller.ex  # CRUD quản trị (/admin/products)
     api/                   # JSON API
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
