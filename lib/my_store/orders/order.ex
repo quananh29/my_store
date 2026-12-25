@@ -1,0 +1,81 @@
+defmodule MyStore.Orders.Order do
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  @statuses ~w(pending confirmed shipping completed cancelled)
+  @payment_methods ~w(cod)
+
+  schema "orders" do
+    field :order_code, :string
+    field :status, :string, default: "pending"
+    field :customer_name, :string
+    field :customer_email, :string
+    field :customer_phone, :string
+    field :shipping_address, :string
+    field :note, :string
+    field :payment_method, :string, default: "cod"
+    field :subtotal, :decimal, default: 0
+    field :shipping_fee, :decimal, default: 0
+    field :total, :decimal, default: 0
+
+    belongs_to :user, MyStore.Accounts.User
+    has_many :items, MyStore.Orders.OrderItem
+
+    timestamps(type: :utc_datetime)
+  end
+
+  def statuses, do: @statuses
+  def payment_methods, do: @payment_methods
+
+  def status_label("pending"), do: "Chờ xác nhận"
+  def status_label("confirmed"), do: "Đã xác nhận"
+  def status_label("shipping"), do: "Đang giao hàng"
+  def status_label("completed"), do: "Hoàn thành"
+  def status_label("cancelled"), do: "Đã huỷ"
+  def status_label(status), do: status
+
+  @doc """
+  Validates customer/shipping details for checkout.
+
+  Options:
+    * `:user_id` - associate the order with a logged-in user
+  """
+  def checkout_changeset(order, attrs, opts \\ []) do
+    order
+    |> cast(attrs, [
+      :customer_name,
+      :customer_email,
+      :customer_phone,
+      :shipping_address,
+      :note,
+      :payment_method
+    ])
+    |> put_user_id(Keyword.get(opts, :user_id))
+    |> validate_required(
+      [:customer_name, :customer_email, :customer_phone, :shipping_address, :payment_method],
+      message: "không được để trống"
+    )
+    |> update_change(:customer_email, &normalize_email/1)
+    |> validate_format(:customer_email, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+      message: "không đúng định dạng"
+    )
+    |> validate_format(:customer_phone, ~r/^[0-9+\-\s().]+$/, message: "không hợp lệ")
+    |> validate_length(:customer_name, min: 2, message: "quá ngắn")
+    |> validate_length(:customer_name, max: 100, message: "quá dài")
+    |> validate_length(:customer_phone, min: 8, message: "quá ngắn")
+    |> validate_length(:customer_phone, max: 20, message: "quá dài")
+    |> validate_length(:shipping_address, min: 5, message: "quá ngắn")
+    |> validate_length(:shipping_address, max: 300, message: "quá dài")
+    |> validate_length(:note, max: 1000, message: "quá dài")
+    |> validate_inclusion(:payment_method, @payment_methods, message: "không được hỗ trợ")
+    |> put_change(:status, "pending")
+    |> put_change(:shipping_fee, Decimal.new(0))
+  end
+
+  defp put_user_id(changeset, nil), do: changeset
+  defp put_user_id(changeset, user_id), do: put_change(changeset, :user_id, user_id)
+
+  defp normalize_email(email) do
+    email |> String.trim() |> String.downcase()
+  end
+end

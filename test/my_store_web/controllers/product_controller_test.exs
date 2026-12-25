@@ -13,6 +13,7 @@ defmodule MyStoreWeb.ProductControllerTest do
     "price" => "29990000",
     "old_price" => "32990000",
     "stock_status" => "0",
+    "stock_quantity" => "25",
     "new_status" => "1",
     "screen_size" => "6.7\"",
     "refresh_rate" => "120Hz",
@@ -27,6 +28,7 @@ defmodule MyStoreWeb.ProductControllerTest do
     "price" => "31990000",
     "old_price" => "36990000",
     "stock_status" => "2",
+    "stock_quantity" => "40",
     "new_status" => "0",
     "screen_size" => "6.8\"",
     "refresh_rate" => "120Hz",
@@ -41,6 +43,7 @@ defmodule MyStoreWeb.ProductControllerTest do
     "price" => "-1",
     "old_price" => "-1",
     "stock_status" => "-1",
+    "stock_quantity" => "-1",
     "ram" => "0",
     "storage" => "-5"
   }
@@ -102,6 +105,7 @@ defmodule MyStoreWeb.ProductControllerTest do
       assert product.product_name == "iPhone 15 Pro Max 256GB"
       assert Decimal.equal?(product.price, Decimal.new("29990000"))
       assert product.new_status == 1
+      assert product.stock_quantity == 25
       assert product.installment == true
     end
 
@@ -131,6 +135,7 @@ defmodule MyStoreWeb.ProductControllerTest do
       assert response =~ "Mã sản phẩm ##{product.id}"
       assert response =~ "Apple"
       assert response =~ "Còn hàng"
+      assert response =~ "Số lượng tồn kho"
     end
 
     test "returns 404 when the product does not exist", %{conn: conn} do
@@ -162,6 +167,7 @@ defmodule MyStoreWeb.ProductControllerTest do
       assert product.brand == 2
       assert product.installment == false
       assert product.stock_status == 2
+      assert product.stock_quantity == 40
     end
 
     test "renders errors for invalid data", %{conn: conn} do
@@ -194,6 +200,7 @@ defmodule MyStoreWeb.ProductControllerTest do
     assert {"không được để trống", _} = changeset.errors[:product_name]
     assert %Product{}.category == 1
     assert %Product{}.ram == 2
+    assert %Product{}.stock_quantity == 0
     assert %Product{}.installment == true
     assert get(conn, ~p"/admin/products/new").status == 200
   end

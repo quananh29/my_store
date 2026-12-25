@@ -9,7 +9,8 @@
   - Catalog `/catalog`: tìm kiếm theo tên, lọc theo danh mục/thương hiệu/khoảng giá, sắp xếp (mới nhất, giá tăng/giảm, tên A-Z) và phân trang.
   - Chi tiết sản phẩm `/products/:id`: giá, giảm giá, thông số kỹ thuật, tình trạng kho, sản phẩm cùng danh mục.
 - **Giỏ hàng** (`/cart`, session-based): thêm sản phẩm từ card/chi tiết, cập nhật số lượng, xoá sản phẩm, xoá toàn bộ, badge số lượng trên header, cảnh báo hàng không khả dụng.
-- **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu đăng nhập): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
+- **Thanh toán & đơn hàng** (`/checkout`): form thông tin khách hàng, địa chỉ giao hàng, ghi chú, thanh toán COD; tạo đơn hàng + `order_items` trong transaction, snapshot giá/tên sản phẩm, kiểm tra và trừ tồn kho, xoá giỏ sau khi đặt thành công.
+- **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu đăng nhập): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
 - **Xác thực người dùng**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản.
 - **JSON API + JWT**:
   - `POST /api/log-in` → trả về `access_token` (HS256, hết hạn sau 30 phút).
@@ -71,6 +72,9 @@ lib/my_store/
   accounts/user.ex         # Schema + changeset User
   accounts/token.ex        # JWT HS256 (port từ JsonWebToken)
   cart.ex                  # Giỏ hàng: thêm/cập nhật/xoá, tính tạm tính từ DB
+  orders.ex                # Context đơn hàng: đặt hàng transaction, trừ tồn kho
+  orders/order.ex          # Schema + changeset Order (khách hàng, trạng thái, tổng tiền)
+  orders/order_item.ex     # Schema OrderItem (snapshot sản phẩm)
   catalog.ex               # Context sản phẩm: CRUD, tìm kiếm/lọc/sắp xếp/phân trang
   catalog/product.ex       # Schema + changeset Product
 lib/my_store_web/
@@ -85,10 +89,11 @@ lib/my_store_web/
     page_controller.ex     # Trang chủ storefront
     catalog_controller.ex  # Catalog công khai + chi tiết sản phẩm
     cart_controller.ex     # Giỏ hàng (session)
+    checkout_controller.ex # Thanh toán & tạo đơn hàng
     product_controller.ex  # CRUD quản trị (/admin/products)
     api/                   # JSON API
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
-priv/repo/migrations/      # users, products
+priv/repo/migrations/      # users, products, orders, order_items
 priv/repo/seeds.exs        # Dữ liệu mẫu (12 sản phẩm + admin)
 assets/css/app.css         # Tailwind + CSS storefront/admin
 ```

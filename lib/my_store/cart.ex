@@ -23,15 +23,22 @@ defmodule MyStore.Cart do
   def add_item(cart, %Product{} = product, quantity \\ 1) do
     cart = normalize_cart(cart)
 
-    with {:ok, quantity} <- cast_quantity(quantity),
-         :ok <- ensure_in_stock(product) do
+    with {:ok, quantity} <- cast_quantity(quantity) do
       product_id = to_string(product.id)
       new_quantity = Map.get(cart, product_id, 0) + quantity
 
-      if new_quantity > @max_quantity do
-        {:error, :max_quantity_exceeded}
-      else
-        {:ok, Map.put(cart, product_id, new_quantity)}
+      cond do
+        new_quantity > @max_quantity ->
+          {:error, :max_quantity_exceeded}
+
+        product.stock_status != 0 or product.stock_quantity <= 0 ->
+          {:error, :out_of_stock}
+
+        product.stock_quantity < new_quantity ->
+          {:error, :insufficient_stock}
+
+        true ->
+          {:ok, Map.put(cart, product_id, new_quantity)}
       end
     end
   end
@@ -109,7 +116,7 @@ defmodule MyStore.Cart do
               quantity: quantity,
               unit_price: unit_price,
               subtotal: Decimal.mult(unit_price, Decimal.new(quantity)),
-              available?: product.stock_status == 0
+              available?: product.stock_status == 0 and product.stock_quantity >= quantity
             }
         end
       end)
@@ -130,9 +137,6 @@ defmodule MyStore.Cart do
       unavailable_count: Enum.count(items, &(not &1.available?))
     }
   end
-
-  defp ensure_in_stock(%Product{stock_status: 0}), do: :ok
-  defp ensure_in_stock(%Product{}), do: {:error, :out_of_stock}
 
   defp cast_quantity(quantity) when is_integer(quantity) do
     if quantity >= 1 and quantity <= @max_quantity do

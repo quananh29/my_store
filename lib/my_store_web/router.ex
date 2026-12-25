@@ -33,6 +33,8 @@ defmodule MyStoreWeb.Router do
     put "/cart/items/:product_id", CartController, :update
     delete "/cart/items/:product_id", CartController, :remove
     delete "/cart", CartController, :clear
+    get "/checkout", CheckoutController, :new
+    post "/checkout", CheckoutController, :create
   end
 
   scope "/", MyStoreWeb do

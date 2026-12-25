@@ -113,8 +113,16 @@
         <strong>{price(@cart.subtotal)}</strong>
       </div>
 
-      <p class="cart-checkout-note">
-        Bước thanh toán và đặt hàng sẽ được cập nhật trong phiên bản tiếp theo.
+      <.link
+        :if={@cart.unavailable_count == 0}
+        href={~p"/checkout"}
+        class="btn-primary cart-continue cart-checkout-btn"
+      >
+        Tiến hành thanh toán
+      </.link>
+
+      <p :if={@cart.unavailable_count > 0} class="cart-checkout-note">
+        Vui lòng xoá sản phẩm không khả dụng trước khi thanh toán.
       </p>
 
       <.link href={~p"/catalog"} class="btn-secondary cart-continue">
