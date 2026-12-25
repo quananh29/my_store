@@ -71,6 +71,13 @@
           options={Product.new_status_options()}
         />
 
+        <.input
+          field={@form[:stock_quantity]}
+          type="number"
+          min="0"
+          label="Số lượng tồn kho"
+        />
+
         <.input field={@form[:screen_size]} type="text" label="Màn hình" placeholder='6.7"' />
 
         <.input

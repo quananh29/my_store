@@ -33,6 +33,7 @@ defmodule MyStore.Catalog.Product do
     field :price, :decimal, default: 0
     field :old_price, :decimal, default: 0
     field :stock_status, :integer, default: 0
+    field :stock_quantity, :integer, default: 0
     field :new_status, :integer, default: 0
     field :screen_size, :string
     field :refresh_rate, :string
@@ -50,6 +51,7 @@ defmodule MyStore.Catalog.Product do
     :price,
     :old_price,
     :stock_status,
+    :stock_quantity,
     :ram,
     :installment,
     :brand

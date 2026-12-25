@@ -52,6 +52,7 @@
             ]}>
               {stock_status_label(product.stock_status)}
             </span>
+            <div class="stock-qty-note">SL: {product.stock_quantity}</div>
           </td>
           <td>{new_status_label(product.new_status)}</td>
           <td>{if product.installment, do: "Có", else: "Không"}</td>

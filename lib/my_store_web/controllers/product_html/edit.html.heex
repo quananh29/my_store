@@ -70,6 +70,13 @@
           options={Product.new_status_options()}
         />
 
+        <.input
+          field={@form[:stock_quantity]}
+          type="number"
+          min="0"
+          label="Số lượng tồn kho"
+        />
+
         <.input field={@form[:screen_size]} type="text" label="Màn hình" />
         <.input field={@form[:refresh_rate]} type="text" label="Tần số quét" />
         <.input field={@form[:ram]} type="number" min="1" label="RAM (GB)" />
