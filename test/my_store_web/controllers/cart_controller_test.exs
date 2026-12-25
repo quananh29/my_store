@@ -149,6 +149,43 @@ defmodule MyStoreWeb.CartControllerTest do
     end
   end
 
+  describe "GET /cart checkout action" do
+    test "shows checkout link when all cart items are available", %{conn: conn} do
+      product = product_fixture()
+
+      conn =
+        conn
+        |> init_test_session(%{cart: %{to_string(product.id) => 1}})
+        |> get(~p"/cart")
+
+      response = html_response(conn, 200)
+      assert response =~ "Tiến hành thanh toán"
+      assert response =~ ~p"/checkout"
+    end
+
+    test "hides checkout link when cart has unavailable items", %{conn: conn} do
+      product = product_fixture(%{stock_status: 1})
+
+      conn =
+        conn
+        |> init_test_session(%{cart: %{to_string(product.id) => 1}})
+        |> get(~p"/cart")
+
+      response = html_response(conn, 200)
+      refute response =~ "Tiến hành thanh toán"
+      assert response =~ "Vui lòng xoá sản phẩm không khả dụng"
+    end
+
+    test "rejects adding a quantity above stock_quantity", %{conn: conn} do
+      product = product_fixture(%{stock_quantity: 2})
+
+      conn = post(conn, ~p"/cart/items", %{"product_id" => product.id, "quantity" => "3"})
+
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "vượt quá tồn kho"
+      assert get_session(conn, :cart) in [nil, %{}]
+    end
+  end
+
   describe "PUT /cart/items/:product_id" do
     test "updates quantity for an item in the cart", %{conn: conn} do
       product = product_fixture()

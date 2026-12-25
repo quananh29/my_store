@@ -15,6 +15,7 @@ defmodule MyStore.CatalogFixtures do
       price: "1000000",
       old_price: "1200000",
       stock_status: 0,
+      stock_quantity: 100,
       new_status: 1,
       screen_size: ~s(6.7"),
       refresh_rate: "120Hz",

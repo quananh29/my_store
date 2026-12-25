@@ -22,6 +22,19 @@ defmodule MyStore.CartTest do
   test "add_item/3 rejects out-of-stock products" do
     product = product_fixture(%{stock_status: 1})
     assert {:error, :out_of_stock} = Cart.add_item(%{}, product)
+
+    zero_stock = product_fixture(%{stock_quantity: 0})
+    assert {:error, :out_of_stock} = Cart.add_item(%{}, zero_stock)
+  end
+
+  test "add_item/3 rejects quantities above available stock_quantity" do
+    product = product_fixture(%{stock_quantity: 2})
+
+    assert {:error, :insufficient_stock} = Cart.add_item(%{}, product, 3)
+
+    id = to_string(product.id)
+    assert {:error, :insufficient_stock} = Cart.add_item(%{id => 2}, product, 1)
+    assert {:ok, %{^id => 2}} = Cart.add_item(%{}, product, 2)
   end
 
   test "add_item/3 validates quantity" do
@@ -122,5 +135,13 @@ defmodule MyStore.CartTest do
 
     assert Enum.map(details.items, & &1.product.id) == [available.id, unavailable.id]
     assert Decimal.equal?(details.subtotal, Decimal.new("2500000"))
+  end
+
+  test "details/1 marks items unavailable when quantity exceeds stock_quantity" do
+    product = product_fixture(%{price: "500000", stock_quantity: 2})
+    details = Cart.details(%{to_string(product.id) => 3})
+
+    assert details.unavailable_count == 1
+    assert [%{available?: false, quantity: 3}] = details.items
   end
 end

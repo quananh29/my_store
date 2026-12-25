@@ -31,13 +31,14 @@ defmodule MyStore.Orders do
     cart = Cart.normalize_cart(cart)
     user_id = Keyword.get(opts, :user_id)
     order_changeset = Order.checkout_changeset(%Order{}, attrs, user_id: user_id)
+    %{valid?: valid?} = order_changeset
 
     cond do
       map_size(cart) == 0 ->
         {:error, :empty_cart}
 
-      not order_changeset.valid?() ->
-        {:error, {:invalid_order, order_changeset}}
+      not valid? ->
+        {:error, {:invalid_order, %{order_changeset | action: :insert}}}
 
       true ->
         do_place_order(cart, order_changeset)
