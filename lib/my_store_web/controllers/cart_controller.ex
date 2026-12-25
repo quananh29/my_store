@@ -83,6 +83,7 @@ defmodule MyStoreWeb.CartController do
   defp safe_return_to(_path, default), do: default
 
   defp error_message(:out_of_stock), do: "Sản phẩm đã hết hàng."
+  defp error_message(:insufficient_stock), do: "Số lượng vượt quá tồn kho hiện có."
   defp error_message(:max_quantity_exceeded), do: "Số lượng tối đa cho mỗi sản phẩm là 99."
   defp error_message(:invalid_quantity), do: "Số lượng không hợp lệ."
   defp error_message(:not_found), do: "Sản phẩm không có trong giỏ hàng."
