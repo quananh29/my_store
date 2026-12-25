@@ -1,0 +1,119 @@
+<div class="catalog-container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <.link href={~p"/"}>Trang chủ</.link>
+    <span class="breadcrumb-sep">/</span>
+    <.link href={~p"/catalog"}>Sản phẩm</.link>
+    <span class="breadcrumb-sep">/</span>
+    <.link href={~p"/cart"}>Giỏ hàng</.link>
+    <span class="breadcrumb-sep">/</span>
+    <span>Thanh toán</span>
+  </nav>
+
+  <div class="catalog-header">
+    <h1 class="catalog-title">Thanh toán</h1>
+    <p class="catalog-count">Điền thông tin nhận hàng để hoàn tất đặt hàng.</p>
+  </div>
+
+  <div class="checkout-layout">
+    <div class="checkout-form-card">
+      <.form for={@form} action={~p"/checkout"} method="post" class="checkout-form">
+        <h2 class="checkout-section-title">Thông tin nhận hàng</h2>
+
+        <div class="form-grid">
+          <.input
+            field={@form[:customer_name]}
+            type="text"
+            label="Họ và tên"
+            required
+            autocomplete="name"
+            placeholder="Nguyễn Văn A"
+          />
+
+          <.input
+            field={@form[:customer_email]}
+            type="email"
+            label="Email"
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+
+          <.input
+            field={@form[:customer_phone]}
+            type="tel"
+            label="Số điện thoại"
+            required
+            autocomplete="tel"
+            placeholder="0901234567"
+          />
+
+          <.input
+            field={@form[:payment_method]}
+            type="select"
+            label="Phương thức thanh toán"
+            options={[{"Thanh toán khi nhận hàng (COD)", "cod"}]}
+          />
+
+          <div class="form-field-wide">
+            <.input
+              field={@form[:shipping_address]}
+              type="textarea"
+              label="Địa chỉ giao hàng"
+              required
+              rows="3"
+              placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
+            />
+          </div>
+
+          <div class="form-field-wide">
+            <.input
+              field={@form[:note]}
+              type="textarea"
+              label="Ghi chú (không bắt buộc)"
+              rows="3"
+              placeholder="Ví dụ: giao giờ hành chính, gọi trước khi giao"
+            />
+          </div>
+        </div>
+
+        <div class="checkout-form-actions">
+          <.link href={~p"/cart"} class="btn-secondary">&larr; Quay lại giỏ hàng</.link>
+          <button type="submit" class="btn-primary">Đặt hàng</button>
+        </div>
+      </.form>
+    </div>
+
+    <aside class="cart-summary checkout-summary">
+      <h2>Đơn hàng của bạn</h2>
+
+      <div class="checkout-items">
+        <div :for={item <- @cart.items} class="checkout-item">
+          <div class="checkout-item-info">
+            <span class="checkout-item-name">{item.product.product_name}</span>
+            <span class="checkout-item-qty">
+              {Product.brand_label(item.product.brand)} · x{item.quantity}
+            </span>
+          </div>
+          <span class="checkout-item-subtotal">{price(item.subtotal)}</span>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <span>Tạm tính ({@cart.total_quantity} sản phẩm)</span>
+        <strong>{price(@cart.subtotal)}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Phí vận chuyển</span>
+        <span>Miễn phí</span>
+      </div>
+      <div class="summary-total">
+        <span>Tổng cộng</span>
+        <strong>{price(@cart.subtotal)}</strong>
+      </div>
+
+      <p class="cart-checkout-note">
+        Bạn sẽ thanh toán khi nhận hàng (COD). Đơn hàng sẽ được xác nhận sau khi đặt thành công.
+      </p>
+    </aside>
+  </div>
+</div>
