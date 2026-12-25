@@ -13,10 +13,15 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Thêm sản phẩm vào giỏ từ product card và trang chi tiết.
   - Trang `/cart`: xem giỏ, cập nhật số lượng, xoá từng sản phẩm, xoá toàn bộ.
   - Giỏ lưu trong session, badge số lượng trên header, cảnh báo sản phẩm hết hàng.
+- [x] **Ngày 3 — Thanh toán & tạo đơn hàng**
+  - Trang `/checkout`: form thông tin khách hàng, địa chỉ giao hàng, ghi chú, phương thức COD.
+  - Tạo đơn hàng + `order_items` trong transaction, snapshot tên/giá sản phẩm tại thời điểm mua.
+  - Kiểm tra tồn kho và trừ `stock_quantity` khi đặt hàng; xoá giỏ sau khi đặt thành công.
+  - Quản trị sản phẩm có trường số lượng tồn kho.
 
 ## Kế hoạch tiếp theo
 
-- [ ] **Đặt hàng & thanh toán**: form thông tin khách hàng, tạo đơn hàng, trừ tồn kho, trang xác nhận đơn.
+- [ ] **Trang xác nhận đơn hàng**: hiển thị chi tiết đơn theo mã đơn và trạng thái đơn.
 - [ ] **Quản lý đơn hàng**: danh sách/chi tiết/cập nhật trạng thái đơn cho quản trị viên.
 - [ ] **Tài khoản khách hàng**: lịch sử đơn hàng, phân quyền admin/customer.
 - [ ] **Hình ảnh & mô tả sản phẩm**: upload ảnh, mô tả chi tiết, SKU, thương hiệu/danh mục động.
