@@ -178,6 +178,7 @@ defmodule MyStore.OrdersTest do
       by_code = Orders.get_order_by_code("  #{order.order_code}  ")
       assert by_code.id == order.id
       assert length(by_code.items) == 1
+      assert Orders.get_order_by_code(String.downcase(order.order_code)).id == order.id
 
       assert Orders.get_order_by_code("MISSING") == nil
       assert Orders.get_order_by_code(nil) == nil
@@ -194,6 +195,8 @@ defmodule MyStore.OrdersTest do
       assert Order.status_label("completed") == "Hoàn thành"
       assert Order.status_label("cancelled") == "Đã huỷ"
       assert Order.status_label("other") == "other"
+      assert Order.payment_method_label("cod") == "Thanh toán khi nhận hàng (COD)"
+      assert Order.payment_method_label("other") == "other"
     end
   end
 end
