@@ -34,6 +34,9 @@ defmodule MyStore.Orders.Order do
   def status_label("cancelled"), do: "Đã huỷ"
   def status_label(status), do: status
 
+  def payment_method_label("cod"), do: "Thanh toán khi nhận hàng (COD)"
+  def payment_method_label(method), do: method
+
   @doc """
   Validates customer/shipping details for checkout.
 

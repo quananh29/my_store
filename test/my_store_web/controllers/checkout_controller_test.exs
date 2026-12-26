@@ -99,11 +99,12 @@ defmodule MyStoreWeb.CheckoutControllerTest do
         |> init_test_session(%{cart: cart})
         |> post(~p"/checkout", %{"order" => valid_order_params()})
 
-      assert redirected_to(conn) == ~p"/"
+      order = Repo.one(Order)
+      assert redirected_to(conn) == ~p"/orders/#{order.order_code}"
       assert get_session(conn, :cart) == %{}
+      assert get_session(conn, :order_codes) == [order.order_code]
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ "Đặt hàng thành công"
 
-      order = Repo.one(Order)
       assert order.order_code
       assert Phoenix.Flash.get(conn.assigns.flash, :info) =~ order.order_code
       assert order.user_id == nil
@@ -116,6 +117,16 @@ defmodule MyStoreWeb.CheckoutControllerTest do
       assert item.product_name == "Checkout Phone"
       assert item.quantity == 2
       assert Decimal.equal?(item.subtotal, Decimal.new("2000000.00"))
+
+      confirmation_conn = get(conn, ~p"/orders/#{order.order_code}")
+      confirmation_response = html_response(confirmation_conn, 200)
+      assert confirmation_response =~ "Đặt hàng thành công!"
+      assert confirmation_response =~ order.order_code
+      assert confirmation_response =~ "Checkout Phone"
+      assert confirmation_response =~ "Nguyễn Văn A"
+
+      cart_conn = get(confirmation_conn, ~p"/cart")
+      assert html_response(cart_conn, 200) =~ "Giỏ hàng đang trống"
     end
 
     test "associates the order with the logged-in user", %{conn: conn} do
@@ -128,8 +139,10 @@ defmodule MyStoreWeb.CheckoutControllerTest do
         |> init_test_session(%{user_id: user.id, cart: cart})
         |> post(~p"/checkout", %{"order" => valid_order_params()})
 
-      assert redirected_to(conn) == ~p"/"
-      assert Repo.one(Order).user_id == user.id
+      order = Repo.one(Order)
+      assert redirected_to(conn) == ~p"/orders/#{order.order_code}"
+      assert order.user_id == user.id
+      assert get_session(conn, :cart) == %{}
     end
 
     test "renders errors for invalid customer information and keeps the cart", %{conn: conn} do
