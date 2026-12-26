@@ -18,10 +18,15 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Tạo đơn hàng + `order_items` trong transaction, snapshot tên/giá sản phẩm tại thời điểm mua.
   - Kiểm tra tồn kho và trừ `stock_quantity` khi đặt hàng; xoá giỏ sau khi đặt thành công.
   - Quản trị sản phẩm có trường số lượng tồn kho.
+- [x] **Ngày 4 — Trang xác nhận đơn hàng**
+  - `/orders/:order_code`: hiển thị mã đơn, trạng thái, sản phẩm, số lượng, tổng tiền, thông tin nhận hàng và thanh toán COD.
+  - Lưu mã đơn gần đây vào session cho khách; khách đã đăng nhập chỉ xem được đơn của mình.
+  - Trang báo lỗi 404 thân thiện cho mã đơn không tồn tại hoặc không có quyền xem.
+  - Sau khi đặt hàng chuyển thẳng tới trang xác nhận, giỏ hàng đã được xoá.
 
 ## Kế hoạch tiếp theo
 
-- [ ] **Trang xác nhận đơn hàng**: hiển thị chi tiết đơn theo mã đơn và trạng thái đơn.
+- [ ] **Quản lý đơn hàng**: danh sách/chi tiết/cập nhật trạng thái đơn cho quản trị viên.
 - [ ] **Quản lý đơn hàng**: danh sách/chi tiết/cập nhật trạng thái đơn cho quản trị viên.
 - [ ] **Tài khoản khách hàng**: lịch sử đơn hàng, phân quyền admin/customer.
 - [ ] **Hình ảnh & mô tả sản phẩm**: upload ảnh, mô tả chi tiết, SKU, thương hiệu/danh mục động.

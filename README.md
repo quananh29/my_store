@@ -10,6 +10,7 @@
   - Chi tiết sản phẩm `/products/:id`: giá, giảm giá, thông số kỹ thuật, tình trạng kho, sản phẩm cùng danh mục.
 - **Giỏ hàng** (`/cart`, session-based): thêm sản phẩm từ card/chi tiết, cập nhật số lượng, xoá sản phẩm, xoá toàn bộ, badge số lượng trên header, cảnh báo hàng không khả dụng.
 - **Thanh toán & đơn hàng** (`/checkout`): form thông tin khách hàng, địa chỉ giao hàng, ghi chú, thanh toán COD; tạo đơn hàng + `order_items` trong transaction, snapshot giá/tên sản phẩm, kiểm tra và trừ tồn kho, xoá giỏ sau khi đặt thành công.
+- **Xác nhận đơn hàng** (`/orders/:order_code`): trang thành công hiển thị mã đơn, trạng thái, sản phẩm, tổng tiền, thông tin nhận hàng/thanh toán; khách xem đơn vừa đặt qua session, khách đăng nhập xem đơn của mình; trang 404 thân thiện khi không tìm thấy.
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu đăng nhập): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
 - **Xác thực người dùng**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản.
 - **JSON API + JWT**:
@@ -81,6 +82,7 @@ lib/my_store_web/
   router.ex                # Route storefront công khai, admin, auth, API
   user_auth.ex             # Session auth (port từ Devise)
   cart_session.ex          # Plug nạp/ghi giỏ hàng trong session
+  order_session.ex         # Lưu mã đơn gần đây trong session cho khách
   api_auth.ex              # Bearer JWT plug (port từ JwtStrategy)
   components/
     store_components.ex    # Product card, helper catalog dùng chung
@@ -90,6 +92,7 @@ lib/my_store_web/
     catalog_controller.ex  # Catalog công khai + chi tiết sản phẩm
     cart_controller.ex     # Giỏ hàng (session)
     checkout_controller.ex # Thanh toán & tạo đơn hàng
+    order_controller.ex    # Xem xác nhận đơn hàng theo mã đơn
     product_controller.ex  # CRUD quản trị (/admin/products)
     api/                   # JSON API
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
