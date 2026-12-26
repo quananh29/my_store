@@ -4,7 +4,7 @@ defmodule MyStoreWeb.CheckoutController do
   alias MyStore.Cart
   alias MyStore.Orders
   alias MyStore.Orders.Order
-  alias MyStoreWeb.CartSession
+  alias MyStoreWeb.{CartSession, OrderSession}
 
   def new(conn, _params) do
     cart = Cart.details(conn.assigns.cart)
@@ -41,8 +41,9 @@ defmodule MyStoreWeb.CheckoutController do
       {:ok, order} ->
         conn
         |> CartSession.put_cart(%{})
+        |> OrderSession.remember_order(order)
         |> put_flash(:info, "Đặt hàng thành công! Mã đơn hàng: #{order.order_code}")
-        |> redirect(to: ~p"/")
+        |> redirect(to: ~p"/orders/#{order.order_code}")
 
       {:error, :empty_cart} ->
         conn
