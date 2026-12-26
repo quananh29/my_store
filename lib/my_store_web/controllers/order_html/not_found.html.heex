@@ -1,0 +1,21 @@
+<div class="catalog-container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <.link href={~p"/"}>Trang chủ</.link>
+    <span class="breadcrumb-sep">/</span>
+    <.link href={~p"/catalog"}>Sản phẩm</.link>
+    <span class="breadcrumb-sep">/</span>
+    <span>Đơn hàng</span>
+  </nav>
+
+  <div class="empty-state order-not-found">
+    <div class="order-not-found-icon" aria-hidden="true">🔎</div>
+    <p class="empty-title">Không tìm thấy đơn hàng</p>
+    <p class="empty-text">
+      Mã đơn hàng không tồn tại hoặc bạn không có quyền xem đơn hàng này.
+    </p>
+    <div class="order-not-found-actions">
+      <.link href={~p"/catalog"} class="btn-primary">Tiếp tục mua sắm</.link>
+      <.link href={~p"/"} class="btn-secondary">Về trang chủ</.link>
+    </div>
+  </div>
+</div>

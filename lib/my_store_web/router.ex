@@ -35,6 +35,7 @@ defmodule MyStoreWeb.Router do
     delete "/cart", CartController, :clear
     get "/checkout", CheckoutController, :new
     post "/checkout", CheckoutController, :create
+    get "/orders/:order_code", OrderController, :show
   end
 
   scope "/", MyStoreWeb do
