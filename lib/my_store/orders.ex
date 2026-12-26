@@ -52,7 +52,9 @@ defmodule MyStore.Orders do
   end
 
   def get_order_by_code(code) when is_binary(code) do
-    case Repo.get_by(Order, order_code: String.trim(code)) do
+    normalized_code = code |> String.trim() |> String.upcase()
+
+    case Repo.get_by(Order, order_code: normalized_code) do
       nil -> nil
       order -> Repo.preload(order, :items)
     end
