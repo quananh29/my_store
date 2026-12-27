@@ -1,0 +1,169 @@
+<div class="crud-container admin-orders-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Quản lý đơn hàng</h1>
+      <p class="crud-subtitle">
+        Theo dõi, tìm kiếm và cập nhật trạng thái đơn hàng của khách.
+      </p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
+      <.link href={~p"/admin/products"} class="btn-secondary">Sản phẩm</.link>
+    </div>
+  </div>
+
+  <div class="admin-order-summary">
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Tổng đơn hàng</span>
+      <strong class="admin-stat-value">{@total_order_count}</strong>
+    </div>
+    <div :for={{label, status} <- @status_options} class="admin-stat-card">
+      <span class="admin-stat-label">{label}</span>
+      <strong class="admin-stat-value">{Map.get(@status_counts, status, 0)}</strong>
+    </div>
+  </div>
+
+  <nav class="admin-order-tabs" aria-label="Lọc theo trạng thái">
+    <.link
+      href={admin_orders_path(Map.delete(@filters, "status"))}
+      class={["admin-tab", @filters["status"] == "" && "active"]}
+    >
+      Tất cả <em>{@total_order_count}</em>
+    </.link>
+    <.link
+      :for={{label, status} <- @status_options}
+      href={admin_orders_path(Map.put(@filters, "status", status))}
+      class={["admin-tab", @filters["status"] == status && "active"]}
+    >
+      {label} <em>{Map.get(@status_counts, status, 0)}</em>
+    </.link>
+  </nav>
+
+  <div class="admin-filter-card">
+    <form action={~p"/admin/orders"} method="get" class="admin-order-filter-form" role="search">
+      <input
+        :if={@filters["status"] != ""}
+        type="hidden"
+        name="status"
+        value={@filters["status"]}
+      />
+
+      <div class="admin-filter-search">
+        <label for="admin-orders-q" class="filter-label">Tìm kiếm đơn hàng</label>
+        <input
+          id="admin-orders-q"
+          type="search"
+          name="q"
+          value={@filters["q"]}
+          class="filter-input"
+          placeholder="Mã đơn, tên khách, email, số điện thoại..."
+        />
+      </div>
+
+      <div class="admin-filter-actions">
+        <button type="submit" class="btn-primary">Tìm kiếm</button>
+        <.link
+          :if={@filters["q"] != "" or @filters["status"] != ""}
+          href={~p"/admin/orders"}
+          class="btn-secondary"
+        >
+          Xoá lọc
+        </.link>
+      </div>
+    </form>
+  </div>
+
+  <div :if={@orders == []} class="empty-state">
+    <p class="empty-title">Không tìm thấy đơn hàng</p>
+    <p class="empty-text">
+      {if @filters["q"] != "" or @filters["status"] != "",
+        do: "Thử thay đổi từ khoá hoặc bộ lọc trạng thái.",
+        else: "Đơn hàng mới của khách sẽ xuất hiện tại đây."}
+    </p>
+    <.link
+      :if={@filters["q"] != "" or @filters["status"] != ""}
+      href={~p"/admin/orders"}
+      class="btn-primary"
+    >
+      Xem tất cả đơn hàng
+    </.link>
+  </div>
+
+  <div :if={@orders != []} class="table-wrapper">
+    <table class="data-table admin-orders-table">
+      <thead>
+        <tr>
+          <th>Mã đơn</th>
+          <th>Khách hàng</th>
+          <th>Liên hệ</th>
+          <th>SL</th>
+          <th>Tổng tiền</th>
+          <th>Trạng thái</th>
+          <th>Ngày đặt</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={order <- @orders}>
+          <td>
+            <.link href={~p"/admin/orders/#{order.id}"} class="order-code-link">
+              {order.order_code}
+            </.link>
+          </td>
+          <td class="admin-order-customer">{order.customer_name}</td>
+          <td>
+            <div class="admin-order-contact">
+              <span>{order.customer_email}</span>
+              <span>{order.customer_phone}</span>
+            </div>
+          </td>
+          <td>{order_quantity(order)}</td>
+          <td class="admin-order-total">{price(order.total)}</td>
+          <td>
+            <span class={["badge", status_badge_class(order.status)]}>
+              {Order.status_label(order.status)}
+            </span>
+          </td>
+          <td class="whitespace-nowrap">{datetime(order.inserted_at)}</td>
+          <td class="table-actions">
+            <.link href={~p"/admin/orders/#{order.id}"} class="btn-sm">Chi tiết</.link>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div :if={@orders != []} class="admin-list-footer">
+    <span>Hiển thị {@pagination.total} đơn hàng</span>
+
+    <nav :if={@pagination.total_pages > 1} class="pagination" aria-label="Phân trang đơn hàng">
+      <.link
+        :if={@pagination.page > 1}
+        href={admin_orders_path(@filters, @pagination.page - 1)}
+        class="page-link"
+      >
+        &larr; Trước
+      </.link>
+      <span :if={@pagination.page == 1} class="page-link disabled">&larr; Trước</span>
+
+      <.link
+        :for={page <- page_numbers(@pagination.page, @pagination.total_pages)}
+        href={admin_orders_path(@filters, page)}
+        class={["page-link", page == @pagination.page && "active"]}
+      >
+        {page}
+      </.link>
+
+      <.link
+        :if={@pagination.page < @pagination.total_pages}
+        href={admin_orders_path(@filters, @pagination.page + 1)}
+        class="page-link"
+      >
+        Sau &rarr;
+      </.link>
+      <span :if={@pagination.page == @pagination.total_pages} class="page-link disabled">
+        Sau &rarr;
+      </span>
+    </nav>
+  </div>
+</div>

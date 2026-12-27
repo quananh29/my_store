@@ -11,11 +11,69 @@ defmodule MyStore.Orders do
   alias MyStore.Catalog.Product
   alias MyStore.Orders.{Order, OrderItem}
 
+  @orders_per_page 10
+
+  @doc """
+  Lists orders for the admin area with optional search and status filters.
+
+  Supported params (string or atom keys):
+    * `"q"` - case-insensitive search across order code and customer info
+    * `"status"` - one of `Order.statuses/0`
+    * `"page"` - page number (1-based)
+  """
+  def list_orders(params \\ %{}) do
+    filters = normalize_order_filters(params)
+    page = parse_positive_integer(param(params, "page"), 1)
+
+    base_query =
+      Order
+      |> apply_order_filters(filters)
+
+    total = Repo.aggregate(base_query, :count, :id)
+    total_pages = max(ceil(total / @orders_per_page), 1)
+    page = page |> max(1) |> min(total_pages)
+
+    orders =
+      base_query
+      |> order_by([o], desc: o.inserted_at, desc: o.id)
+      |> limit(@orders_per_page)
+      |> offset(^((page - 1) * @orders_per_page))
+      |> preload(:items)
+      |> Repo.all()
+
+    %{
+      orders: orders,
+      page: page,
+      per_page: @orders_per_page,
+      total: total,
+      total_pages: total_pages,
+      filters: filters
+    }
+  end
+
+  def status_counts do
+    Repo.all(
+      from o in Order,
+        group_by: o.status,
+        select: {o.status, count(o.id)}
+    )
+    |> Map.new()
+  end
+
+  def total_order_count, do: Repo.aggregate(Order, :count)
+
   @doc """
   Returns a checkout changeset for the order form.
   """
   def change_order(%Order{} = order, attrs \\ %{}, opts \\ []) do
     Order.checkout_changeset(order, attrs, opts)
+  end
+
+  @doc """
+  Returns a changeset for changing an order's status.
+  """
+  def change_order_status(%Order{} = order, attrs \\ %{}) do
+    Order.status_changeset(order, attrs)
   end
 
   @doc """
@@ -61,6 +119,100 @@ defmodule MyStore.Orders do
   end
 
   def get_order_by_code(_code), do: nil
+
+  @doc """
+  Updates an order's status following the allowed transition rules.
+
+  Cancelling an order restores the ordered quantities back to product stock.
+  The update runs in a transaction with a row lock so cancellation is
+  idempotent and stock is never restored twice.
+  """
+  def update_order_status(%Order{} = order, new_status) do
+    new_status = normalize_status_input(new_status)
+    changeset = Order.status_changeset(order, %{"status" => new_status})
+    %{valid?: valid?} = changeset
+
+    if valid? do
+      do_update_order_status(order.id, new_status)
+    else
+      {:error, {:invalid_status, %{changeset | action: :update}}}
+    end
+  end
+
+  defp do_update_order_status(order_id, new_status) do
+    result =
+      Repo.transaction(fn ->
+        current =
+          Repo.one(
+            from o in Order,
+              where: o.id == ^order_id,
+              lock: "FOR UPDATE"
+          )
+
+        case current do
+          nil ->
+            Repo.rollback(:order_not_found)
+
+          %Order{} = current ->
+            cond do
+              current.status == new_status ->
+                current
+
+              not Order.transition_allowed?(current.status, new_status) ->
+                Repo.rollback({:invalid_transition, current.status, new_status})
+
+              true ->
+                if new_status == "cancelled" do
+                  restore_order_stock(current.id)
+                end
+
+                case current
+                     |> Order.status_changeset(%{"status" => new_status})
+                     |> Repo.update() do
+                  {:ok, updated} -> updated
+                  {:error, changeset} -> Repo.rollback({:invalid_status, changeset})
+                end
+            end
+        end
+      end)
+
+    case result do
+      {:ok, %Order{} = updated} -> {:ok, Repo.preload(updated, :items)}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp restore_order_stock(order_id) do
+    order_id
+    |> order_items_for_stock_restore()
+    |> Enum.each(fn item ->
+      Repo.update_all(
+        from(p in Product,
+          where: p.id == ^item.product_id,
+          update: [set: [stock_quantity: p.stock_quantity + ^item.quantity]]
+        ),
+        []
+      )
+    end)
+
+    :ok
+  end
+
+  defp order_items_for_stock_restore(order_id) do
+    Repo.all(
+      from i in OrderItem,
+        where: i.order_id == ^order_id and not is_nil(i.product_id),
+        select: %{product_id: i.product_id, quantity: i.quantity}
+    )
+  end
+
+  defp normalize_status_input(value) when is_binary(value) do
+    value |> String.trim() |> String.downcase()
+  end
+
+  defp normalize_status_input(value) do
+    value |> to_string() |> String.trim() |> String.downcase()
+  end
 
   defp do_place_order(cart, order_changeset) do
     result =
@@ -190,6 +342,70 @@ defmodule MyStore.Orders do
     Enum.reduce(items, Decimal.new(0), fn item, total ->
       Decimal.add(total, item.subtotal)
     end)
+  end
+
+  defp apply_order_filters(query, filters) do
+    query
+    |> filter_order_search(filters["q"])
+    |> filter_order_status(filters["status"])
+  end
+
+  defp filter_order_search(query, ""), do: query
+
+  defp filter_order_search(query, term) do
+    pattern = "%" <> escape_like(term) <> "%"
+
+    where(
+      query,
+      [o],
+      ilike(o.order_code, ^pattern) or
+        ilike(o.customer_name, ^pattern) or
+        ilike(o.customer_email, ^pattern) or
+        ilike(o.customer_phone, ^pattern)
+    )
+  end
+
+  defp filter_order_status(query, ""), do: query
+
+  defp filter_order_status(query, status) do
+    where(query, [o], o.status == ^status)
+  end
+
+  defp normalize_order_filters(params) do
+    %{
+      "q" => (param(params, "q") || "") |> to_string() |> String.trim(),
+      "status" => normalize_order_status(param(params, "status"))
+    }
+  end
+
+  defp normalize_order_status(nil), do: ""
+
+  defp normalize_order_status(value) do
+    status = value |> to_string() |> String.trim() |> String.downcase()
+
+    if status in Order.statuses(), do: status, else: ""
+  end
+
+  @order_param_atoms %{"q" => :q, "status" => :status, "page" => :page}
+
+  defp param(params, key) when is_map(params) do
+    Map.get(params, key) || Map.get(params, Map.get(@order_param_atoms, key))
+  end
+
+  defp parse_positive_integer(nil, default), do: default
+
+  defp parse_positive_integer(value, default) do
+    case Integer.parse(to_string(value)) do
+      {integer, ""} when integer > 0 -> integer
+      _ -> default
+    end
+  end
+
+  defp escape_like(term) do
+    term
+    |> String.replace("\\", "\\\\")
+    |> String.replace("%", "\\%")
+    |> String.replace("_", "\\_")
   end
 
   defp generate_order_code do

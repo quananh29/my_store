@@ -27,6 +27,8 @@ defmodule MyStoreWeb.PageControllerTest do
     response = html_response(conn, 200)
     assert response =~ "Quản trị"
     assert response =~ ~p"/admin/products"
+    assert response =~ "Đơn hàng"
+    assert response =~ ~p"/admin/orders"
   end
 
   test "GET / shows an empty state when there are no products", %{conn: conn} do

@@ -60,6 +60,7 @@ defmodule MyStoreWeb.Router do
     pipe_through [:browser, :require_authenticated_user]
 
     resources "/products", ProductController
+    resources "/orders", AdminOrderController, only: [:index, :show, :update]
   end
 
   scope "/api", MyStoreWeb.Api, as: :api do

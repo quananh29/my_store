@@ -11,6 +11,7 @@
 - **Giỏ hàng** (`/cart`, session-based): thêm sản phẩm từ card/chi tiết, cập nhật số lượng, xoá sản phẩm, xoá toàn bộ, badge số lượng trên header, cảnh báo hàng không khả dụng.
 - **Thanh toán & đơn hàng** (`/checkout`): form thông tin khách hàng, địa chỉ giao hàng, ghi chú, thanh toán COD; tạo đơn hàng + `order_items` trong transaction, snapshot giá/tên sản phẩm, kiểm tra và trừ tồn kho, xoá giỏ sau khi đặt thành công.
 - **Xác nhận đơn hàng** (`/orders/:order_code`): trang thành công hiển thị mã đơn, trạng thái, sản phẩm, tổng tiền, thông tin nhận hàng/thanh toán; khách xem đơn vừa đặt qua session, khách đăng nhập xem đơn của mình; trang 404 thân thiện khi không tìm thấy.
+- **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu đăng nhập): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu đăng nhập): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
 - **Xác thực người dùng**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản.
 - **JSON API + JWT**:
@@ -73,7 +74,7 @@ lib/my_store/
   accounts/user.ex         # Schema + changeset User
   accounts/token.ex        # JWT HS256 (port từ JsonWebToken)
   cart.ex                  # Giỏ hàng: thêm/cập nhật/xoá, tính tạm tính từ DB
-  orders.ex                # Context đơn hàng: đặt hàng transaction, trừ tồn kho
+  orders.ex                # Context đơn hàng: đặt hàng, tìm/lọc/phân trang, cập nhật trạng thái + hoàn kho
   orders/order.ex          # Schema + changeset Order (khách hàng, trạng thái, tổng tiền)
   orders/order_item.ex     # Schema OrderItem (snapshot sản phẩm)
   catalog.ex               # Context sản phẩm: CRUD, tìm kiếm/lọc/sắp xếp/phân trang
@@ -93,6 +94,7 @@ lib/my_store_web/
     cart_controller.ex     # Giỏ hàng (session)
     checkout_controller.ex # Thanh toán & tạo đơn hàng
     order_controller.ex    # Xem xác nhận đơn hàng theo mã đơn
+    admin_order_controller.ex # Quản trị danh sách/chi tiết/cập nhật trạng thái đơn
     product_controller.ex  # CRUD quản trị (/admin/products)
     api/                   # JSON API
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá

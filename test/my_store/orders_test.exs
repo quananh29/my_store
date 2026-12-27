@@ -15,6 +15,13 @@ defmodule MyStore.OrdersTest do
     "payment_method" => "cod"
   }
 
+  defp place_order_with(product, quantity, attrs \\ @valid_attrs, opts \\ []) do
+    assert {:ok, order} =
+             Orders.place_order(%{to_string(product.id) => quantity}, attrs, opts)
+
+    order
+  end
+
   describe "place_order/3" do
     test "creates an order with item snapshots, totals and decrements stock" do
       first = product_fixture(%{product_name: "Phone A", price: "1000000", stock_quantity: 5})
@@ -197,6 +204,268 @@ defmodule MyStore.OrdersTest do
       assert Order.status_label("other") == "other"
       assert Order.payment_method_label("cod") == "Thanh toán khi nhận hàng (COD)"
       assert Order.payment_method_label("other") == "other"
+    end
+  end
+
+  describe "admin order listing" do
+    test "list_orders/1 returns orders newest first with preloaded items and pagination info" do
+      product = product_fixture(%{price: "1000000", stock_quantity: 10})
+
+      first =
+        place_order_with(product, 1, Map.put(@valid_attrs, "customer_name", "Alice Nguyen"))
+
+      second =
+        place_order_with(product, 2, Map.put(@valid_attrs, "customer_name", "Bob Tran"))
+
+      result = Orders.list_orders(%{})
+
+      assert result.total == 2
+      assert result.page == 1
+      assert result.per_page == 10
+      assert result.total_pages == 1
+      assert result.filters == %{"q" => "", "status" => ""}
+      assert Enum.map(result.orders, & &1.id) == [second.id, first.id]
+      assert Enum.all?(result.orders, fn order -> is_list(order.items) end)
+    end
+
+    test "list_orders/1 searches by order code, customer name, email and phone case-insensitively" do
+      product = product_fixture(%{stock_quantity: 20})
+
+      alice =
+        place_order_with(product, 1, %{
+          @valid_attrs
+          | "customer_name" => "Alice Nguyen",
+            "customer_email" => "alice@example.com",
+            "customer_phone" => "0901111111"
+        })
+
+      bob =
+        place_order_with(product, 1, %{
+          @valid_attrs
+          | "customer_name" => "Bob Tran",
+            "customer_email" => "bob@example.com",
+            "customer_phone" => "0902222222"
+        })
+
+      code_fragment = alice.order_code |> String.slice(-6, 6) |> String.downcase()
+      assert Enum.map(Orders.list_orders(%{"q" => code_fragment}).orders, & &1.id) == [alice.id]
+
+      assert Enum.map(Orders.list_orders(%{"q" => "ALICE"}).orders, & &1.id) == [alice.id]
+      assert Enum.map(Orders.list_orders(%{"q" => "bob@example"}).orders, & &1.id) == [bob.id]
+      assert Enum.map(Orders.list_orders(%{"q" => "0902222"}).orders, & &1.id) == [bob.id]
+      assert Orders.list_orders(%{"q" => "%"}).orders == []
+      assert Orders.list_orders(%{"q" => "   bob   "}).filters["q"] == "bob"
+    end
+
+    test "list_orders/1 filters by status and ignores invalid status filters" do
+      product = product_fixture(%{stock_quantity: 20})
+      pending = place_order_with(product, 1)
+      confirmed = place_order_with(product, 1)
+      assert {:ok, _} = Orders.update_order_status(confirmed, "confirmed")
+
+      confirmed_result = Orders.list_orders(%{"status" => "confirmed"})
+      assert confirmed_result.filters["status"] == "confirmed"
+      assert Enum.map(confirmed_result.orders, & &1.id) == [confirmed.id]
+
+      pending_result = Orders.list_orders(%{"status" => "PENDING"})
+      assert pending_result.filters["status"] == "pending"
+      assert Enum.map(pending_result.orders, & &1.id) == [pending.id]
+
+      all_result = Orders.list_orders(%{"status" => "not-a-status"})
+      assert all_result.filters["status"] == ""
+      assert all_result.total == 2
+    end
+
+    test "list_orders/1 paginates ten per page and clamps out-of-range pages" do
+      product = product_fixture(%{stock_quantity: 50})
+
+      for _ <- 1..11 do
+        place_order_with(product, 1)
+      end
+
+      first_page = Orders.list_orders(%{})
+      assert length(first_page.orders) == 10
+      assert first_page.total == 11
+      assert first_page.total_pages == 2
+      assert first_page.page == 1
+
+      second_page = Orders.list_orders(%{"page" => "2"})
+      assert length(second_page.orders) == 1
+      assert second_page.page == 2
+
+      clamped = Orders.list_orders(%{"page" => "99"})
+      assert clamped.page == 2
+      assert length(clamped.orders) == 1
+
+      invalid_page = Orders.list_orders(%{"page" => "abc"})
+      assert invalid_page.page == 1
+    end
+
+    test "status_counts/0 and total_order_count/0 aggregate orders by status" do
+      product = product_fixture(%{stock_quantity: 20})
+      first = place_order_with(product, 1)
+      second = place_order_with(product, 1)
+      _third = place_order_with(product, 1)
+      _fourth = place_order_with(product, 1)
+
+      assert {:ok, _} = Orders.update_order_status(first, "confirmed")
+      assert {:ok, _} = Orders.update_order_status(second, "cancelled")
+
+      assert Orders.status_counts() == %{"pending" => 2, "confirmed" => 1, "cancelled" => 1}
+      assert Orders.total_order_count() == 4
+    end
+  end
+
+  describe "order status rules and updates" do
+    test "status options and allowed transitions" do
+      assert Order.status_options() == [
+               {"Chờ xác nhận", "pending"},
+               {"Đã xác nhận", "confirmed"},
+               {"Đang giao hàng", "shipping"},
+               {"Hoàn thành", "completed"},
+               {"Đã huỷ", "cancelled"}
+             ]
+
+      assert Order.allowed_next_statuses("pending") == ["confirmed", "cancelled"]
+      assert Order.allowed_next_statuses("confirmed") == ["shipping", "cancelled"]
+      assert Order.allowed_next_statuses("shipping") == ["completed", "cancelled"]
+      assert Order.allowed_next_statuses("completed") == []
+      assert Order.allowed_next_statuses("cancelled") == []
+      assert Order.allowed_next_statuses("unknown") == []
+
+      assert Order.selectable_statuses("pending") == ["pending", "confirmed", "cancelled"]
+      assert Order.selectable_statuses("completed") == ["completed"]
+      assert Order.selectable_statuses("cancelled") == ["cancelled"]
+
+      assert Order.transition_allowed?("pending", "confirmed")
+      assert Order.transition_allowed?("pending", "pending")
+      refute Order.transition_allowed?("pending", "completed")
+      refute Order.transition_allowed?("completed", "cancelled")
+      refute Order.transition_allowed?("cancelled", "pending")
+      refute Order.transition_allowed?("unknown", "pending")
+    end
+
+    test "status_changeset/2 validates presence and inclusion" do
+      order = %Order{status: "pending"}
+
+      valid = Order.status_changeset(order, %{"status" => "confirmed"})
+      assert valid.valid?
+      assert Ecto.Changeset.get_change(valid, :status) == "confirmed"
+
+      blank = Order.status_changeset(order, %{"status" => ""})
+      blank_messages = blank.errors |> Keyword.get_values(:status) |> Enum.map(&elem(&1, 0))
+      assert "không được để trống" in blank_messages
+      assert "không hợp lệ" in blank_messages
+
+      invalid = Order.status_changeset(order, %{"status" => "refunded"})
+      assert {"không hợp lệ", _} = invalid.errors[:status]
+
+      assert %Ecto.Changeset{} = Orders.change_order_status(order)
+      assert Orders.change_order_status(order, %{"status" => "confirmed"}).valid?
+    end
+
+    test "update_order_status/2 follows the workflow from pending to completed" do
+      product = product_fixture(%{stock_quantity: 5})
+      order = place_order_with(product, 2)
+      assert Catalog.get_product!(product.id).stock_quantity == 3
+
+      assert {:ok, confirmed} = Orders.update_order_status(order, "confirmed")
+      assert confirmed.status == "confirmed"
+      assert length(confirmed.items) == 1
+      assert Catalog.get_product!(product.id).stock_quantity == 3
+
+      assert {:ok, shipping} = Orders.update_order_status(confirmed, " shipping ")
+      assert shipping.status == "shipping"
+
+      assert {:ok, completed} = Orders.update_order_status(shipping, "completed")
+      assert completed.status == "completed"
+
+      assert {:error, {:invalid_transition, "completed", "cancelled"}} =
+               Orders.update_order_status(completed, "cancelled")
+
+      assert Orders.get_order!(order.id).status == "completed"
+      assert Catalog.get_product!(product.id).stock_quantity == 3
+    end
+
+    test "update_order_status/2 rejects skipping steps and invalid statuses" do
+      product = product_fixture(%{stock_quantity: 5})
+      order = place_order_with(product, 1)
+
+      assert {:error, {:invalid_transition, "pending", "completed"}} =
+               Orders.update_order_status(order, "completed")
+
+      assert {:error, {:invalid_status, changeset}} =
+               Orders.update_order_status(order, "refunded")
+
+      assert changeset.action == :update
+      assert {"không hợp lệ", _} = changeset.errors[:status]
+
+      assert {:error, {:invalid_status, _changeset}} =
+               Orders.update_order_status(order, "")
+
+      assert Orders.get_order!(order.id).status == "pending"
+      assert Catalog.get_product!(product.id).stock_quantity == 4
+    end
+
+    test "cancelling an order restores stock for all items and is idempotent" do
+      first_product = product_fixture(%{product_name: "Restore A", stock_quantity: 5})
+      second_product = product_fixture(%{product_name: "Restore B", stock_quantity: 4})
+
+      assert {:ok, order} =
+               Orders.place_order(
+                 %{
+                   to_string(first_product.id) => 2,
+                   to_string(second_product.id) => 3
+                 },
+                 @valid_attrs
+               )
+
+      assert Catalog.get_product!(first_product.id).stock_quantity == 3
+      assert Catalog.get_product!(second_product.id).stock_quantity == 1
+
+      assert {:ok, cancelled} = Orders.update_order_status(order, "cancelled")
+      assert cancelled.status == "cancelled"
+      assert Catalog.get_product!(first_product.id).stock_quantity == 5
+      assert Catalog.get_product!(second_product.id).stock_quantity == 4
+
+      assert {:ok, cancelled_again} = Orders.update_order_status(cancelled, "cancelled")
+      assert cancelled_again.status == "cancelled"
+      assert Catalog.get_product!(first_product.id).stock_quantity == 5
+      assert Catalog.get_product!(second_product.id).stock_quantity == 4
+
+      assert {:error, {:invalid_transition, "cancelled", "confirmed"}} =
+               Orders.update_order_status(cancelled, "confirmed")
+    end
+
+    test "cancelling from shipping restores stock and skips deleted products" do
+      remaining = product_fixture(%{product_name: "Still exists", stock_quantity: 5})
+      deleted = product_fixture(%{product_name: "Deleted later", stock_quantity: 3})
+
+      assert {:ok, order} =
+               Orders.place_order(
+                 %{to_string(remaining.id) => 2, to_string(deleted.id) => 1},
+                 @valid_attrs
+               )
+
+      assert {:ok, _} = Orders.update_order_status(order, "confirmed")
+      assert {:ok, _} = Orders.update_order_status(order, "shipping")
+      assert {:ok, _} = Catalog.delete_product(Catalog.get_product!(deleted.id))
+
+      assert {:ok, cancelled} = Orders.update_order_status(order, "cancelled")
+      assert cancelled.status == "cancelled"
+      assert Catalog.get_product!(remaining.id).stock_quantity == 5
+
+      deleted_item = Enum.find(cancelled.items, &(&1.product_name == "Deleted later"))
+      assert deleted_item
+      assert deleted_item.product_id == nil
+    end
+
+    test "updating to the same status is a no-op without duplicating stock restore" do
+      product = product_fixture(%{stock_quantity: 5})
+      order = place_order_with(product, 2)
+      assert {:ok, same} = Orders.update_order_status(order, "pending")
+      assert same.status == "pending"
+      assert Catalog.get_product!(product.id).stock_quantity == 3
     end
   end
 end

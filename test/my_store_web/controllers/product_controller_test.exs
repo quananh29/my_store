@@ -67,6 +67,8 @@ defmodule MyStoreWeb.ProductControllerTest do
       conn = get(conn, ~p"/admin/products")
       response = html_response(conn, 200)
       assert response =~ "Quản lý sản phẩm"
+      assert response =~ ~p"/admin/orders"
+      assert response =~ "Đơn hàng"
       assert response =~ "Sản phẩm A"
       assert response =~ product.product_name
       assert response =~ "1.000.000₫"

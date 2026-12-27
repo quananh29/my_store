@@ -5,6 +5,14 @@ defmodule MyStore.Orders.Order do
   @statuses ~w(pending confirmed shipping completed cancelled)
   @payment_methods ~w(cod)
 
+  @status_transitions %{
+    "pending" => ["confirmed", "cancelled"],
+    "confirmed" => ["shipping", "cancelled"],
+    "shipping" => ["completed", "cancelled"],
+    "completed" => [],
+    "cancelled" => []
+  }
+
   schema "orders" do
     field :order_code, :string
     field :status, :string, default: "pending"
@@ -26,6 +34,33 @@ defmodule MyStore.Orders.Order do
 
   def statuses, do: @statuses
   def payment_methods, do: @payment_methods
+
+  def status_options do
+    Enum.map(@statuses, fn status -> {status_label(status), status} end)
+  end
+
+  @doc """
+  Returns the statuses an order may transition to from the given status.
+  """
+  def allowed_next_statuses(status), do: Map.get(@status_transitions, status, [])
+
+  @doc """
+  Returns the current status plus the statuses it may transition to,
+  preserving the current status first.
+  """
+  def selectable_statuses(status) do
+    [status | allowed_next_statuses(status)]
+    |> Enum.uniq()
+  end
+
+  @doc """
+  Checks whether moving between two statuses is allowed. Staying on the same
+  status is treated as a no-op.
+  """
+  def transition_allowed?(from, to) do
+    from in @statuses and to in @statuses and
+      (from == to or to in allowed_next_statuses(from))
+  end
 
   def status_label("pending"), do: "Chờ xác nhận"
   def status_label("confirmed"), do: "Đã xác nhận"
@@ -73,6 +108,23 @@ defmodule MyStore.Orders.Order do
     |> validate_inclusion(:payment_method, @payment_methods, message: "không được hỗ trợ")
     |> put_change(:status, "pending")
     |> put_change(:shipping_fee, Decimal.new(0))
+  end
+
+  @doc """
+  Returns a changeset for updating the status of an existing order.
+  """
+  def status_changeset(order, attrs \\ %{}) do
+    order
+    |> cast(attrs, [:status], empty_values: [])
+    |> validate_required([:status], message: "không được để trống")
+    |> validate_change(:status, fn :status, value ->
+      if is_binary(value) and String.trim(value) == "" do
+        [status: "không được để trống"]
+      else
+        []
+      end
+    end)
+    |> validate_inclusion(:status, @statuses, message: "không hợp lệ")
   end
 
   defp put_user_id(changeset, nil), do: changeset
