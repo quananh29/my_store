@@ -115,8 +115,15 @@ defmodule MyStore.Orders.Order do
   """
   def status_changeset(order, attrs \\ %{}) do
     order
-    |> cast(attrs, [:status])
+    |> cast(attrs, [:status], empty_values: [])
     |> validate_required([:status], message: "không được để trống")
+    |> validate_change(:status, fn :status, value ->
+      if is_binary(value) and String.trim(value) == "" do
+        [status: "không được để trống"]
+      else
+        []
+      end
+    end)
     |> validate_inclusion(:status, @statuses, message: "không hợp lệ")
   end
 
