@@ -17,7 +17,7 @@
       <span class="admin-stat-label">Tổng đơn hàng</span>
       <strong class="admin-stat-value">{@total_order_count}</strong>
     </div>
-    <div :for={{status, label} <- @status_options} class="admin-stat-card">
+    <div :for={{label, status} <- @status_options} class="admin-stat-card">
       <span class="admin-stat-label">{label}</span>
       <strong class="admin-stat-value">{Map.get(@status_counts, status, 0)}</strong>
     </div>
@@ -31,7 +31,7 @@
       Tất cả <em>{@total_order_count}</em>
     </.link>
     <.link
-      :for={{status, label} <- @status_options}
+      :for={{label, status} <- @status_options}
       href={admin_orders_path(Map.put(@filters, "status", status))}
       class={["admin-tab", @filters["status"] == status && "active"]}
     >
