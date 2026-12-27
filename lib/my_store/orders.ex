@@ -70,6 +70,13 @@ defmodule MyStore.Orders do
   end
 
   @doc """
+  Returns a changeset for changing an order's status.
+  """
+  def change_order_status(%Order{} = order, attrs \\ %{}) do
+    Order.status_changeset(order, attrs)
+  end
+
+  @doc """
   Creates an order from the session cart inside a transaction.
 
   Validates customer details and cart stock availability, snapshots product
