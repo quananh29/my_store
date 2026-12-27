@@ -120,6 +120,100 @@ defmodule MyStore.Orders do
 
   def get_order_by_code(_code), do: nil
 
+  @doc """
+  Updates an order's status following the allowed transition rules.
+
+  Cancelling an order restores the ordered quantities back to product stock.
+  The update runs in a transaction with a row lock so cancellation is
+  idempotent and stock is never restored twice.
+  """
+  def update_order_status(%Order{} = order, new_status) do
+    new_status = normalize_status_input(new_status)
+    changeset = Order.status_changeset(order, %{"status" => new_status})
+    %{valid?: valid?} = changeset
+
+    if valid? do
+      do_update_order_status(order.id, new_status)
+    else
+      {:error, {:invalid_status, %{changeset | action: :update}}}
+    end
+  end
+
+  defp do_update_order_status(order_id, new_status) do
+    result =
+      Repo.transaction(fn ->
+        current =
+          Repo.one(
+            from o in Order,
+              where: o.id == ^order_id,
+              lock: "FOR UPDATE"
+          )
+
+        case current do
+          nil ->
+            Repo.rollback(:order_not_found)
+
+          %Order{} = current ->
+            cond do
+              current.status == new_status ->
+                current
+
+              not Order.transition_allowed?(current.status, new_status) ->
+                Repo.rollback({:invalid_transition, current.status, new_status})
+
+              true ->
+                if new_status == "cancelled" do
+                  restore_order_stock(current.id)
+                end
+
+                case current
+                     |> Order.status_changeset(%{"status" => new_status})
+                     |> Repo.update() do
+                  {:ok, updated} -> updated
+                  {:error, changeset} -> Repo.rollback({:invalid_status, changeset})
+                end
+            end
+        end
+      end)
+
+    case result do
+      {:ok, %Order{} = updated} -> {:ok, Repo.preload(updated, :items)}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp restore_order_stock(order_id) do
+    order_id
+    |> order_items_for_stock_restore()
+    |> Enum.each(fn item ->
+      Repo.update_all(
+        from(p in Product,
+          where: p.id == ^item.product_id,
+          update: [set: [stock_quantity: p.stock_quantity + ^item.quantity]]
+        ),
+        []
+      )
+    end)
+
+    :ok
+  end
+
+  defp order_items_for_stock_restore(order_id) do
+    Repo.all(
+      from i in OrderItem,
+        where: i.order_id == ^order_id and not is_nil(i.product_id),
+        select: %{product_id: i.product_id, quantity: i.quantity}
+    )
+  end
+
+  defp normalize_status_input(value) when is_binary(value) do
+    value |> String.trim() |> String.downcase()
+  end
+
+  defp normalize_status_input(value) do
+    value |> to_string() |> String.trim() |> String.downcase()
+  end
+
   defp do_place_order(cart, order_changeset) do
     result =
       Ecto.Multi.new()
