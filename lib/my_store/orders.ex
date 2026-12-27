@@ -11,6 +11,57 @@ defmodule MyStore.Orders do
   alias MyStore.Catalog.Product
   alias MyStore.Orders.{Order, OrderItem}
 
+  @orders_per_page 10
+
+  @doc """
+  Lists orders for the admin area with optional search and status filters.
+
+  Supported params (string or atom keys):
+    * `"q"` - case-insensitive search across order code and customer info
+    * `"status"` - one of `Order.statuses/0`
+    * `"page"` - page number (1-based)
+  """
+  def list_orders(params \\ %{}) do
+    filters = normalize_order_filters(params)
+    page = parse_positive_integer(param(params, "page"), 1)
+
+    base_query =
+      Order
+      |> apply_order_filters(filters)
+
+    total = Repo.aggregate(base_query, :count, :id)
+    total_pages = max(ceil(total / @orders_per_page), 1)
+    page = page |> max(1) |> min(total_pages)
+
+    orders =
+      base_query
+      |> order_by([o], desc: o.inserted_at, desc: o.id)
+      |> limit(@orders_per_page)
+      |> offset(^((page - 1) * @orders_per_page))
+      |> preload(:items)
+      |> Repo.all()
+
+    %{
+      orders: orders,
+      page: page,
+      per_page: @orders_per_page,
+      total: total,
+      total_pages: total_pages,
+      filters: filters
+    }
+  end
+
+  def status_counts do
+    Repo.all(
+      from o in Order,
+        group_by: o.status,
+        select: {o.status, count(o.id)}
+    )
+    |> Map.new()
+  end
+
+  def total_order_count, do: Repo.aggregate(Order, :count)
+
   @doc """
   Returns a checkout changeset for the order form.
   """
@@ -190,6 +241,70 @@ defmodule MyStore.Orders do
     Enum.reduce(items, Decimal.new(0), fn item, total ->
       Decimal.add(total, item.subtotal)
     end)
+  end
+
+  defp apply_order_filters(query, filters) do
+    query
+    |> filter_order_search(filters["q"])
+    |> filter_order_status(filters["status"])
+  end
+
+  defp filter_order_search(query, ""), do: query
+
+  defp filter_order_search(query, term) do
+    pattern = "%" <> escape_like(term) <> "%"
+
+    where(
+      query,
+      [o],
+      ilike(o.order_code, ^pattern) or
+        ilike(o.customer_name, ^pattern) or
+        ilike(o.customer_email, ^pattern) or
+        ilike(o.customer_phone, ^pattern)
+    )
+  end
+
+  defp filter_order_status(query, ""), do: query
+
+  defp filter_order_status(query, status) do
+    where(query, [o], o.status == ^status)
+  end
+
+  defp normalize_order_filters(params) do
+    %{
+      "q" => (param(params, "q") || "") |> to_string() |> String.trim(),
+      "status" => normalize_order_status(param(params, "status"))
+    }
+  end
+
+  defp normalize_order_status(nil), do: ""
+
+  defp normalize_order_status(value) do
+    status = value |> to_string() |> String.trim() |> String.downcase()
+
+    if status in Order.statuses(), do: status, else: ""
+  end
+
+  @order_param_atoms %{"q" => :q, "status" => :status, "page" => :page}
+
+  defp param(params, key) when is_map(params) do
+    Map.get(params, key) || Map.get(params, Map.get(@order_param_atoms, key))
+  end
+
+  defp parse_positive_integer(nil, default), do: default
+
+  defp parse_positive_integer(value, default) do
+    case Integer.parse(to_string(value)) do
+      {integer, ""} when integer > 0 -> integer
+      _ -> default
+    end
+  end
+
+  defp escape_like(term) do
+    term
+    |> String.replace("\\", "\\\\")
+    |> String.replace("%", "\\%")
+    |> String.replace("_", "\\_")
   end
 
   defp generate_order_code do
