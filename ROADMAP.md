@@ -23,10 +23,16 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Lưu mã đơn gần đây vào session cho khách; khách đã đăng nhập chỉ xem được đơn của mình.
   - Trang báo lỗi 404 thân thiện cho mã đơn không tồn tại hoặc không có quyền xem.
   - Sau khi đặt hàng chuyển thẳng tới trang xác nhận, giỏ hàng đã được xoá.
+- [x] **Ngày 5 — Quản lý đơn hàng (Admin)**
+  - `/admin/orders`: danh sách đơn có thống kê theo trạng thái, tab lọc trạng thái, tìm kiếm theo mã đơn/khách/email/SĐT và phân trang.
+  - `/admin/orders/:id`: chi tiết đơn hàng, sản phẩm, tổng tiền, thông tin khách & giao hàng, thanh toán.
+  - Cập nhật trạng thái theo quy trình: Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn thành, hoặc Huỷ đơn.
+  - Huỷ đơn hoàn lại tồn kho (idempotent, bỏ qua sản phẩm đã xoá).
+  - Liên kết điều hướng giữa khu vực sản phẩm và đơn hàng.
 
 ## Kế hoạch tiếp theo
 
-- [ ] **Quản lý đơn hàng**: danh sách/chi tiết/cập nhật trạng thái đơn cho quản trị viên.
+- [ ] **Tài khoản khách hàng**: phân quyền admin/customer, lịch sử đơn hàng của tôi.
 - [ ] **Quản lý đơn hàng**: danh sách/chi tiết/cập nhật trạng thái đơn cho quản trị viên.
 - [ ] **Tài khoản khách hàng**: lịch sử đơn hàng, phân quyền admin/customer.
 - [ ] **Hình ảnh & mô tả sản phẩm**: upload ảnh, mô tả chi tiết, SKU, thương hiệu/danh mục động.
