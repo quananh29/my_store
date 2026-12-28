@@ -29,13 +29,20 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Cập nhật trạng thái theo quy trình: Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn thành, hoặc Huỷ đơn.
   - Huỷ đơn hoàn lại tồn kho (idempotent, bỏ qua sản phẩm đã xoá).
   - Liên kết điều hướng giữa khu vực sản phẩm và đơn hàng.
+- [x] **Ngày 6 — Phân quyền & lịch sử đơn hàng**
+  - Thêm cột `role` cho users (`admin` / `customer`, mặc định `customer`, có check constraint).
+  - Chỉ admin truy cập `/admin/products`, `/admin/orders`; khách thường bị chuyển về trang chủ kèm thông báo.
+  - Header đổi link theo vai trò: admin thấy Quản trị/Đơn hàng, khách thấy “Đơn hàng của tôi”.
+  - Khách đăng nhập xem lịch sử tại `/account/orders` và chi tiết `/account/orders/:order_code` (chỉ đơn của mình).
+  - Trang 404 thân thiện khi xem đơn của người khác / đơn khách vãng lai / mã không tồn tại.
+  - Seed `admin@mystore.vn` có role `admin`; khách đăng ký mới mặc định `customer`.
 
 ## Kế hoạch tiếp theo
 
-- [ ] **Tài khoản khách hàng**: phân quyền admin/customer, lịch sử đơn hàng của tôi.
-- [ ] **Quản lý đơn hàng**: danh sách/chi tiết/cập nhật trạng thái đơn cho quản trị viên.
-- [ ] **Tài khoản khách hàng**: lịch sử đơn hàng, phân quyền admin/customer.
-- [ ] **Hình ảnh & mô tả sản phẩm**: upload ảnh, mô tả chi tiết, SKU, thương hiệu/danh mục động.
+- [ ] **Thông tin sản phẩm nâng cao**: mô tả chi tiết, SKU duy nhất, thời hạn bảo hành.
+- [ ] **Hình ảnh sản phẩm**: upload ảnh chính, gallery ảnh, hiển thị fallback.
+- [ ] **Quản lý kho**: biến động tồn kho, nhập/xuất kho, cảnh báo tồn thấp.
+- [ ] **Vận chuyển**: sổ địa chỉ khách hàng, phương thức giao hàng, phí ship.
 - [ ] **Đánh giá sản phẩm**: khách đánh giá, xếp hạng sao.
 - [ ] **Mã giảm giá / khuyến mãi**: voucher, flash sale.
 - [ ] **Dashboard quản trị**: doanh thu, đơn hàng gần đây, cảnh báo tồn kho thấp.
