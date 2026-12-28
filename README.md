@@ -11,9 +11,10 @@
 - **Giỏ hàng** (`/cart`, session-based): thêm sản phẩm từ card/chi tiết, cập nhật số lượng, xoá sản phẩm, xoá toàn bộ, badge số lượng trên header, cảnh báo hàng không khả dụng.
 - **Thanh toán & đơn hàng** (`/checkout`): form thông tin khách hàng, địa chỉ giao hàng, ghi chú, thanh toán COD; tạo đơn hàng + `order_items` trong transaction, snapshot giá/tên sản phẩm, kiểm tra và trừ tồn kho, xoá giỏ sau khi đặt thành công.
 - **Xác nhận đơn hàng** (`/orders/:order_code`): trang thành công hiển thị mã đơn, trạng thái, sản phẩm, tổng tiền, thông tin nhận hàng/thanh toán; khách xem đơn vừa đặt qua session, khách đăng nhập xem đơn của mình; trang 404 thân thiện khi không tìm thấy.
-- **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu đăng nhập): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
-- **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu đăng nhập): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
-- **Xác thực người dùng**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản.
+- **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu quyền **admin**): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
+- **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
+- **Xác thực & phân quyền**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản; vai trò `admin` / `customer` (mặc định `customer`, không tự nâng quyền từ form).
+- **Lịch sử đơn hàng khách hàng** (`/account/orders`, `/account/orders/:order_code`): khách đã đăng nhập xem danh sách đơn của mình, trạng thái, tổng tiền, chi tiết sản phẩm/thông tin nhận hàng; 404 thân thiện khi xem đơn không thuộc tài khoản.
 - **JSON API + JWT**:
   - `POST /api/log-in` → trả về `access_token` (HS256, hết hạn sau 30 phút).
   - `GET/POST /api/products`, `GET/PUT/PATCH/DELETE /api/products/:id` với header `Authorization: Bearer <token>`.
@@ -55,8 +56,8 @@ Mặc định (development): `localhost:5432`, user/password `postgres`/`postgre
 
 ### Tài khoản mẫu (sau khi seed)
 
-- Email: `admin@mystore.vn`
-- Mật khẩu: `password123`
+- Admin: `admin@mystore.vn` / `password123`
+- Khách hàng mới đăng ký mặc định có vai trò `customer`; có thể đổi role trong DB/console khi cần.
 
 Catalog mẫu gồm 12 sản phẩm thuộc 4 danh mục (điện thoại, máy tính bảng, phụ kiện, nhà thông minh).
 
@@ -70,8 +71,8 @@ mix test
 
 ```
 lib/my_store/
-  accounts.ex              # Context tài khoản (đăng ký, đăng nhập, cài đặt)
-  accounts/user.ex         # Schema + changeset User
+  accounts.ex              # Context tài khoản (đăng ký, đăng nhập, cài đặt, phân quyền)
+  accounts/user.ex         # Schema + changeset User (role admin/customer)
   accounts/token.ex        # JWT HS256 (port từ JsonWebToken)
   cart.ex                  # Giỏ hàng: thêm/cập nhật/xoá, tính tạm tính từ DB
   orders.ex                # Context đơn hàng: đặt hàng, tìm/lọc/phân trang, cập nhật trạng thái + hoàn kho
@@ -94,11 +95,12 @@ lib/my_store_web/
     cart_controller.ex     # Giỏ hàng (session)
     checkout_controller.ex # Thanh toán & tạo đơn hàng
     order_controller.ex    # Xem xác nhận đơn hàng theo mã đơn
+    account_order_controller.ex # Lịch sử đơn hàng của khách đăng nhập
     admin_order_controller.ex # Quản trị danh sách/chi tiết/cập nhật trạng thái đơn
     product_controller.ex  # CRUD quản trị (/admin/products)
     api/                   # JSON API
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
-priv/repo/migrations/      # users, products, orders, order_items
+priv/repo/migrations/      # users, products, orders, order_items, user role
 priv/repo/seeds.exs        # Dữ liệu mẫu (12 sản phẩm + admin)
 assets/css/app.css         # Tailwind + CSS storefront/admin
 ```

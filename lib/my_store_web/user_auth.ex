@@ -5,6 +5,7 @@ defmodule MyStoreWeb.UserAuth do
   import Phoenix.Controller
 
   alias MyStore.Accounts
+  alias MyStore.Accounts.User
 
   @doc """
   Fetches the currently logged in user from the session, if any.
@@ -45,6 +46,29 @@ defmodule MyStoreWeb.UserAuth do
       |> maybe_store_return_to()
       |> redirect(to: ~p"/users/log-in")
       |> halt()
+    end
+  end
+
+  @doc """
+  Requires the current user to be logged in with the admin role.
+  """
+  def require_admin_user(conn, _opts) do
+    case conn.assigns[:current_user] do
+      %User{role: "admin"} ->
+        conn
+
+      nil ->
+        conn
+        |> put_flash(:error, "Bạn cần đăng nhập để tiếp tục.")
+        |> maybe_store_return_to()
+        |> redirect(to: ~p"/users/log-in")
+        |> halt()
+
+      _user ->
+        conn
+        |> put_flash(:error, "Bạn không có quyền truy cập trang này.")
+        |> redirect(to: ~p"/")
+        |> halt()
     end
   end
 

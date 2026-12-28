@@ -1,0 +1,71 @@
+<div class="catalog-container account-orders-container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <.link href={~p"/"}>Trang chủ</.link>
+    <span class="breadcrumb-sep">/</span>
+    <span>Đơn hàng của tôi</span>
+  </nav>
+
+  <div class="catalog-header account-orders-header">
+    <div>
+      <h1 class="catalog-title">Đơn hàng của tôi</h1>
+      <p class="catalog-count">
+        Theo dõi và xem lại các đơn hàng bạn đã đặt tại MyStore.
+      </p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/catalog"} class="btn-secondary">← Tiếp tục mua sắm</.link>
+    </div>
+  </div>
+
+  <div :if={@orders == []} class="empty-state">
+    <p class="empty-title">Bạn chưa có đơn hàng nào</p>
+    <p class="empty-text">
+      Hãy khám phá các sản phẩm công nghệ mới nhất và đặt đơn đầu tiên nhé.
+    </p>
+    <.link href={~p"/catalog"} class="btn-primary">Khám phá sản phẩm</.link>
+  </div>
+
+  <div :if={@orders != []} class="account-orders-list">
+    <div :for={order <- @orders} class="account-order-card">
+      <div class="account-order-head">
+        <div>
+          <span class="order-label">Mã đơn hàng</span>
+          <.link
+            href={~p"/account/orders/#{order.order_code}"}
+            class="order-code-link account-order-code"
+          >
+            {order.order_code}
+          </.link>
+        </div>
+        <span class={["badge", status_badge_class(order.status)]}>
+          {Order.status_label(order.status)}
+        </span>
+      </div>
+
+      <div class="account-order-meta">
+        <div>
+          <span class="order-label">Ngày đặt</span>
+          <span>{datetime(order.inserted_at)}</span>
+        </div>
+        <div>
+          <span class="order-label">Sản phẩm</span>
+          <span>{order_quantity(order)} sản phẩm</span>
+        </div>
+        <div>
+          <span class="order-label">Tổng tiền</span>
+          <span class="account-order-total">{price(order.total)}</span>
+        </div>
+      </div>
+
+      <p class="account-order-items">
+        {Enum.map_join(order.items, ", ", & &1.product_name)}
+      </p>
+
+      <div class="account-order-actions">
+        <.link href={~p"/account/orders/#{order.order_code}"} class="btn-sm">
+          Xem chi tiết
+        </.link>
+      </div>
+    </div>
+  </div>
+</div>

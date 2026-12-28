@@ -2,8 +2,11 @@ defmodule MyStore.Accounts.User do
   use Ecto.Schema
   import Ecto.Changeset
 
+  @roles ~w(admin customer)
+
   schema "users" do
     field :email, :string
+    field :role, :string, default: "customer"
     field :name, :string, default: ""
     field :phone, :string, default: ""
     field :hashed_password, :string, redact: true
@@ -12,6 +15,36 @@ defmodule MyStore.Accounts.User do
     field :current_password, :string, virtual: true, redact: true
 
     timestamps(type: :utc_datetime)
+  end
+
+  def roles, do: @roles
+
+  def role_label("admin"), do: "Quản trị viên"
+  def role_label("customer"), do: "Khách hàng"
+  def role_label(role), do: role
+
+  def admin?(%__MODULE__{role: "admin"}), do: true
+  def admin?(_user), do: false
+
+  def customer?(%__MODULE__{role: "customer"}), do: true
+  def customer?(_user), do: false
+
+  @doc """
+  Changeset used to change a user's role. Role is never accepted from public
+  registration or settings forms.
+  """
+  def role_changeset(user, attrs) do
+    user
+    |> cast(attrs, [:role], empty_values: [])
+    |> validate_required([:role], message: "không được để trống")
+    |> validate_change(:role, fn :role, value ->
+      if is_binary(value) and String.trim(value) == "" do
+        [role: "không được để trống"]
+      else
+        []
+      end
+    end)
+    |> validate_inclusion(:role, @roles, message: "không hợp lệ")
   end
 
   @doc """

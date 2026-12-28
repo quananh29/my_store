@@ -52,7 +52,7 @@ defmodule MyStoreWeb.AdminOrderControllerTest do
   end
 
   describe "GET /admin/orders" do
-    setup :register_and_log_in_user
+    setup :register_and_log_in_admin
 
     test "lists all orders with customer, total, status and navigation links", %{
       user: user
@@ -220,7 +220,7 @@ defmodule MyStoreWeb.AdminOrderControllerTest do
   end
 
   describe "GET /admin/orders/:id" do
-    setup :register_and_log_in_user
+    setup :register_and_log_in_admin
 
     test "shows order items, totals, customer/shipping info and status update form", %{
       user: user
@@ -293,7 +293,7 @@ defmodule MyStoreWeb.AdminOrderControllerTest do
   end
 
   describe "PUT /admin/orders/:id" do
-    setup :register_and_log_in_user
+    setup :register_and_log_in_admin
 
     test "updates status along the workflow", %{user: user} do
       product = product_fixture(%{stock_quantity: 5})

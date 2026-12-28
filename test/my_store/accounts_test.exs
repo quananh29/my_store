@@ -157,4 +157,58 @@ defmodule MyStore.AccountsTest do
       assert Accounts.get_user(user.id) == nil
     end
   end
+
+  describe "roles" do
+    test "new registrations default to the customer role and cannot self-assign admin" do
+      assert {:ok, %User{} = user} =
+               Accounts.register_user(%{
+                 email: unique_user_email(),
+                 password: valid_user_password(),
+                 password_confirmation: valid_user_password(),
+                 role: "admin"
+               })
+
+      assert user.role == "customer"
+      assert User.customer?(user)
+      refute User.admin?(user)
+    end
+
+    test "settings updates cannot change the role" do
+      user = user_fixture()
+
+      assert {:ok, updated} =
+               Accounts.update_user_settings(user, %{name: "New Name", role: "admin"})
+
+      assert updated.role == "customer"
+    end
+
+    test "update_user_role/2 promotes a user to admin and validates role names" do
+      user = user_fixture()
+
+      assert {:ok, admin} = Accounts.update_user_role(user, "admin")
+      assert admin.role == "admin"
+      assert User.admin?(admin)
+      refute User.customer?(admin)
+      assert Accounts.get_user(user.id).role == "admin"
+
+      assert {:ok, customer} = Accounts.update_user_role(admin, "customer")
+      assert customer.role == "customer"
+
+      assert {:error, changeset} = Accounts.update_user_role(customer, "superuser")
+      assert %{role: ["không hợp lệ"]} = errors_on(changeset)
+      assert Accounts.get_user(user.id).role == "customer"
+
+      assert {:error, blank_changeset} = Accounts.update_user_role(customer, "")
+      assert "không được để trống" in errors_on(blank_changeset).role
+    end
+
+    test "role helpers and labels" do
+      assert User.roles() == ["admin", "customer"]
+      assert User.role_label("admin") == "Quản trị viên"
+      assert User.role_label("customer") == "Khách hàng"
+      assert User.role_label("other") == "other"
+      refute User.admin?(nil)
+      refute User.customer?(nil)
+    end
+  end
 end

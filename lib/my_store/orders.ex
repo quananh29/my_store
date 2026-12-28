@@ -121,6 +121,35 @@ defmodule MyStore.Orders do
   def get_order_by_code(_code), do: nil
 
   @doc """
+  Lists orders belonging to a customer, newest first, with items preloaded.
+  """
+  def list_user_orders(user_id) when is_integer(user_id) do
+    Repo.all(
+      from o in Order,
+        where: o.user_id == ^user_id,
+        order_by: [desc: o.inserted_at, desc: o.id]
+    )
+    |> Repo.preload(:items)
+  end
+
+  def list_user_orders(_user_id), do: []
+
+  @doc """
+  Fetches a customer's order by order code. Returns nil when the code does not
+  exist or belongs to another user/guest.
+  """
+  def get_user_order_by_code(user_id, code) when is_integer(user_id) and is_binary(code) do
+    normalized_code = code |> String.trim() |> String.upcase()
+
+    case Repo.get_by(Order, user_id: user_id, order_code: normalized_code) do
+      nil -> nil
+      order -> Repo.preload(order, :items)
+    end
+  end
+
+  def get_user_order_by_code(_user_id, _code), do: nil
+
+  @doc """
   Updates an order's status following the allowed transition rules.
 
   Cancelling an order restores the ordered quantities back to product stock.

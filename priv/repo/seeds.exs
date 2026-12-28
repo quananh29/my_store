@@ -3,13 +3,23 @@ alias MyStore.Accounts.User
 alias MyStore.Catalog.Product
 
 # Default admin account (idempotent)
-unless Repo.get_by(User, email: "admin@mystore.vn") do
-  Repo.insert!(%User{
-    email: "admin@mystore.vn",
-    hashed_password: Bcrypt.hash_pwd_salt("password123"),
-    name: "Quản trị viên",
-    phone: "0900000000"
-  })
+case Repo.get_by(User, email: "admin@mystore.vn") do
+  nil ->
+    Repo.insert!(%User{
+      email: "admin@mystore.vn",
+      hashed_password: Bcrypt.hash_pwd_salt("password123"),
+      name: "Quản trị viên",
+      phone: "0900000000",
+      role: "admin"
+    })
+
+  %User{role: "admin"} ->
+    :ok
+
+  existing_admin ->
+    existing_admin
+    |> Ecto.Changeset.change(role: "admin")
+    |> Repo.update!()
 end
 
 # Sample products (only when the catalog is empty)

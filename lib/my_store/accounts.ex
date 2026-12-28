@@ -55,5 +55,11 @@ defmodule MyStore.Accounts do
     |> Repo.update()
   end
 
+  def update_user_role(%User{} = user, role) do
+    user
+    |> User.role_changeset(%{role: role})
+    |> Repo.update()
+  end
+
   def delete_user(%User{} = user), do: Repo.delete(user)
 end
