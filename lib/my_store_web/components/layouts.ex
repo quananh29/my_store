@@ -17,4 +17,7 @@ defmodule MyStoreWeb.Layouts do
   def user_label(%{name: name, email: email}) do
     if name in [nil, ""], do: email, else: name
   end
+
+  def admin_user?(%{role: "admin"}), do: true
+  def admin_user?(_user), do: false
 end

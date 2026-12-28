@@ -30,8 +30,27 @@
     </.link>
 
     <div :if={assigns[:current_user]} class="site-nav-auth">
-      <.link href={~p"/admin/products"} class="nav-btn nav-btn-light">Quản trị</.link>
-      <.link href={~p"/admin/orders"} class="nav-btn nav-btn-light">Đơn hàng</.link>
+      <.link
+        :if={admin_user?(assigns[:current_user])}
+        href={~p"/admin/products"}
+        class="nav-btn nav-btn-light"
+      >
+        Quản trị
+      </.link>
+      <.link
+        :if={admin_user?(assigns[:current_user])}
+        href={~p"/admin/orders"}
+        class="nav-btn nav-btn-light"
+      >
+        Đơn hàng
+      </.link>
+      <.link
+        :if={!admin_user?(assigns[:current_user])}
+        href={~p"/account/orders"}
+        class="nav-btn nav-btn-light"
+      >
+        Đơn hàng của tôi
+      </.link>
       <.link href={~p"/users/settings"} class="nav-user" title="Cài đặt tài khoản">
         {user_label(@current_user)}
       </.link>
