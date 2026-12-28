@@ -35,4 +35,13 @@ defmodule MyStoreWeb.ConnCase do
     conn = Phoenix.ConnTest.init_test_session(conn, %{user_id: user.id})
     %{conn: conn, user: user}
   end
+
+  @doc """
+  Creates an admin user and puts their id in the test session.
+  """
+  def register_and_log_in_admin(%{conn: conn}) do
+    admin = MyStore.AccountsFixtures.admin_user_fixture()
+    conn = Phoenix.ConnTest.init_test_session(conn, %{user_id: admin.id})
+    %{conn: conn, user: admin}
+  end
 end

@@ -4,7 +4,7 @@ defmodule MyStoreWeb.ProductControllerTest do
   alias MyStore.Catalog
   alias MyStore.Catalog.Product
 
-  setup :register_and_log_in_user
+  setup :register_and_log_in_admin
 
   @create_attrs %{
     "product_name" => "iPhone 15 Pro Max 256GB",

@@ -21,14 +21,28 @@ defmodule MyStoreWeb.PageControllerTest do
     assert response =~ "Đăng nhập"
   end
 
-  test "GET / shows the admin link for authenticated users", %{conn: conn} do
-    %{conn: conn} = register_and_log_in_user(%{conn: conn})
+  test "GET / shows admin links for admin users", %{conn: conn} do
+    %{conn: conn} = register_and_log_in_admin(%{conn: conn})
     conn = get(conn, ~p"/")
     response = html_response(conn, 200)
     assert response =~ "Quản trị"
     assert response =~ ~p"/admin/products"
     assert response =~ "Đơn hàng"
     assert response =~ ~p"/admin/orders"
+    refute response =~ "Đơn hàng của tôi"
+  end
+
+  test "GET / shows customer order history link for customers without admin links", %{
+    conn: conn
+  } do
+    %{conn: conn} = register_and_log_in_user(%{conn: conn})
+    conn = get(conn, ~p"/")
+    response = html_response(conn, 200)
+    assert response =~ "Đơn hàng của tôi"
+    assert response =~ ~p"/account/orders"
+    refute response =~ "Quản trị"
+    refute response =~ ~p"/admin/products"
+    refute response =~ ~p"/admin/orders"
   end
 
   test "GET / shows an empty state when there are no products", %{conn: conn} do

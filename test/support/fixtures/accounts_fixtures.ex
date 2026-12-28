@@ -21,4 +21,10 @@ defmodule MyStore.AccountsFixtures do
 
     user
   end
+
+  def admin_user_fixture(attrs \\ %{}) do
+    user = user_fixture(attrs)
+    {:ok, admin} = MyStore.Accounts.update_user_role(user, "admin")
+    admin
+  end
 end

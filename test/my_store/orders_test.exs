@@ -468,4 +468,55 @@ defmodule MyStore.OrdersTest do
       assert Catalog.get_product!(product.id).stock_quantity == 3
     end
   end
+
+  describe "customer order history" do
+    test "list_user_orders/1 returns only that user's orders newest first with items" do
+      alice = user_fixture()
+      bob = user_fixture()
+      product = product_fixture(%{stock_quantity: 10})
+
+      alice_first =
+        place_order_with(product, 1, %{@valid_attrs | "customer_name" => "Alice Order 1"},
+          user_id: alice.id
+        )
+
+      alice_second =
+        place_order_with(product, 1, %{@valid_attrs | "customer_name" => "Alice Order 2"},
+          user_id: alice.id
+        )
+
+      _bob_order = place_order_with(product, 1, @valid_attrs, user_id: bob.id)
+      _guest_order = place_order_with(product, 1, @valid_attrs)
+
+      orders = Orders.list_user_orders(alice.id)
+      assert Enum.map(orders, & &1.id) == [alice_second.id, alice_first.id]
+      assert Enum.all?(orders, fn order -> order.user_id == alice.id and is_list(order.items) end)
+      assert Orders.list_user_orders(999_999) == []
+      assert Orders.list_user_orders(nil) == []
+    end
+
+    test "get_user_order_by_code/2 returns only the user's own order" do
+      alice = user_fixture()
+      bob = user_fixture()
+      product = product_fixture(%{stock_quantity: 10})
+
+      alice_order = place_order_with(product, 1, @valid_attrs, user_id: alice.id)
+      bob_order = place_order_with(product, 1, @valid_attrs, user_id: bob.id)
+      guest_order = place_order_with(product, 1, @valid_attrs)
+
+      found = Orders.get_user_order_by_code(alice.id, String.downcase(alice_order.order_code))
+      assert found.id == alice_order.id
+      assert length(found.items) == 1
+
+      assert Orders.get_user_order_by_code(alice.id, "  #{alice_order.order_code}  ").id ==
+               alice_order.id
+
+      assert Orders.get_user_order_by_code(alice.id, bob_order.order_code) == nil
+      assert Orders.get_user_order_by_code(alice.id, guest_order.order_code) == nil
+      assert Orders.get_user_order_by_code(bob.id, guest_order.order_code) == nil
+      assert Orders.get_user_order_by_code(alice.id, "MISSING") == nil
+      assert Orders.get_user_order_by_code(nil, alice_order.order_code) == nil
+      assert Orders.get_user_order_by_code(alice.id, nil) == nil
+    end
+  end
 end
