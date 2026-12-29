@@ -29,6 +29,9 @@ defmodule MyStore.Catalog.Product do
 
   schema "products" do
     field :product_name, :string
+    field :description, :string
+    field :sku, :string
+    field :warranty_months, :integer, default: 12
     field :category, :integer, default: 1
     field :price, :decimal, default: 0
     field :old_price, :decimal, default: 0
@@ -47,6 +50,8 @@ defmodule MyStore.Catalog.Product do
 
   @required_fields [
     :product_name,
+    :sku,
+    :warranty_months,
     :category,
     :price,
     :old_price,
@@ -56,16 +61,27 @@ defmodule MyStore.Catalog.Product do
     :installment,
     :brand
   ]
-  @optional_fields [:new_status, :screen_size, :refresh_rate, :storage]
+  @optional_fields [:description, :new_status, :screen_size, :refresh_rate, :storage]
 
   def changeset(product, attrs) do
     product
     |> cast(attrs, @required_fields ++ @optional_fields)
+    |> update_change(:sku, &normalize_sku/1)
     |> validate_required(@required_fields, message: "không được để trống")
     |> validate_length(:product_name,
       min: 1,
       max: 200,
       message: "phải từ %{count} đến %{count} ký tự"
+    )
+    |> validate_length(:sku, min: 3, message: "quá ngắn")
+    |> validate_length(:sku, max: 50, message: "quá dài")
+    |> validate_format(:sku, ~r/^[A-Z0-9][A-Z0-9_-]*$/,
+      message: "chỉ gồm chữ, số, gạch ngang hoặc gạch dưới"
+    )
+    |> validate_length(:description, max: 5000, message: "quá dài")
+    |> validate_number(:warranty_months,
+      greater_than_or_equal_to: 0,
+      message: "phải lớn hơn hoặc bằng 0"
     )
     |> validate_number(:category, greater_than: 0, message: "phải lớn hơn 0")
     |> validate_number(:price, greater_than_or_equal_to: 0, message: "phải lớn hơn hoặc bằng 0")
@@ -85,7 +101,14 @@ defmodule MyStore.Catalog.Product do
     |> validate_number(:storage, greater_than: 0, message: "phải lớn hơn 0")
     |> validate_number(:brand, greater_than: 0, message: "phải lớn hơn 0")
     |> unique_constraint(:product_name, message: "đã tồn tại")
+    |> unique_constraint(:sku, message: "đã tồn tại")
   end
+
+  defp normalize_sku(sku) when is_binary(sku) do
+    sku |> String.trim() |> String.upcase()
+  end
+
+  defp normalize_sku(sku), do: sku
 
   def category_options, do: @categories
   def brand_options, do: @brands

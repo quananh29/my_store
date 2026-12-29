@@ -156,7 +156,7 @@ defmodule MyStore.Catalog do
 
   defp filter_search(query, term) do
     pattern = "%" <> escape_like(term) <> "%"
-    where(query, [p], ilike(p.product_name, ^pattern))
+    where(query, [p], ilike(p.product_name, ^pattern) or ilike(p.sku, ^pattern))
   end
 
   defp filter_integer(query, _field, ""), do: query
