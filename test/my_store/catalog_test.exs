@@ -47,6 +47,9 @@ defmodule MyStore.CatalogTest do
       assert product.installment == false
       assert product.ram == 8
       assert product.storage == 256
+      assert product.sku == attrs.sku
+      assert product.description == "Mô tả sản phẩm mẫu"
+      assert product.warranty_months == 12
     end
 
     test "create_product/1 with invalid data returns error changeset" do
@@ -73,6 +76,52 @@ defmodule MyStore.CatalogTest do
                )
 
       assert %{product_name: ["đã tồn tại"]} = errors_on(changeset)
+    end
+
+    test "create_product/1 normalizes SKU and enforces uniqueness" do
+      attrs =
+        valid_product_attributes(%{
+          product_name: "SKU Phone",
+          sku: "  apl-ip15-256  "
+        })
+
+      assert {:ok, %Product{} = product} = Catalog.create_product(attrs)
+      assert product.sku == "APL-IP15-256"
+
+      duplicate_attrs =
+        valid_product_attributes(%{
+          product_name: "Other SKU Phone",
+          sku: "APL-IP15-256"
+        })
+
+      assert {:error, changeset} = Catalog.create_product(duplicate_attrs)
+      assert %{sku: ["đã tồn tại"]} = errors_on(changeset)
+    end
+
+    test "create_product/1 validates SKU, warranty and description" do
+      attrs =
+        valid_product_attributes(%{
+          product_name: "Bad Details Phone",
+          sku: "bad sku!",
+          warranty_months: -1,
+          description: String.duplicate("x", 5001)
+        })
+
+      assert {:error, changeset} = Catalog.create_product(attrs)
+      errors = errors_on(changeset)
+
+      assert "chỉ gồm chữ, số, gạch ngang hoặc gạch dưới" in errors.sku
+      assert "phải lớn hơn hoặc bằng 0" in errors.warranty_months
+      assert "quá dài" in errors.description
+
+      short_attrs = valid_product_attributes(%{product_name: "Short SKU", sku: "ab"})
+      assert {:error, short_changeset} = Catalog.create_product(short_attrs)
+      assert "quá ngắn" in errors_on(short_changeset).sku
+
+      blank_sku_attrs = valid_product_attributes(%{product_name: "Blank SKU", sku: ""})
+
+      assert {:error, blank_changeset} = Catalog.create_product(blank_sku_attrs)
+      assert "không được để trống" in errors_on(blank_changeset).sku
     end
 
     test "update_product/2 with valid data updates the product" do
@@ -131,6 +180,14 @@ defmodule MyStore.CatalogTest do
       assert [%{id: id}] = result.products
       assert id == phone.id
       assert result.total == 1
+    end
+
+    test "search_products/1 matches SKU" do
+      product = product_fixture(%{product_name: "SKU Search Phone", sku: "APL-IP15-256"})
+      _other = product_fixture(%{product_name: "Other Search Phone", sku: "SS-S24-512"})
+
+      result = Catalog.search_products(%{"q" => "ip15-256"})
+      assert Enum.map(result.products, & &1.id) == [product.id]
     end
 
     test "search_products/1 escapes SQL LIKE wildcards" do

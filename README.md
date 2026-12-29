@@ -12,7 +12,8 @@
 - **Thanh toán & đơn hàng** (`/checkout`): form thông tin khách hàng, địa chỉ giao hàng, ghi chú, thanh toán COD; tạo đơn hàng + `order_items` trong transaction, snapshot giá/tên sản phẩm, kiểm tra và trừ tồn kho, xoá giỏ sau khi đặt thành công.
 - **Xác nhận đơn hàng** (`/orders/:order_code`): trang thành công hiển thị mã đơn, trạng thái, sản phẩm, tổng tiền, thông tin nhận hàng/thanh toán; khách xem đơn vừa đặt qua session, khách đăng nhập xem đơn của mình; trang 404 thân thiện khi không tìm thấy.
 - **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu quyền **admin**): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
-- **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`).
+- **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `sku`, `description`, `warranty_months`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`); SKU duy nhất, chuẩn hoá uppercase; tìm kiếm catalog theo tên hoặc SKU.
+- **Chi tiết sản phẩm nâng cao**: hiển thị SKU, thời hạn bảo hành và mô tả chi tiết sản phẩm; API JSON trả thêm `sku`, `description`, `warranty_months`.
 - **Xác thực & phân quyền**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản; vai trò `admin` / `customer` (mặc định `customer`, không tự nâng quyền từ form).
 - **Lịch sử đơn hàng khách hàng** (`/account/orders`, `/account/orders/:order_code`): khách đã đăng nhập xem danh sách đơn của mình, trạng thái, tổng tiền, chi tiết sản phẩm/thông tin nhận hàng; 404 thân thiện khi xem đơn không thuộc tài khoản.
 - **JSON API + JWT**:
@@ -100,7 +101,7 @@ lib/my_store_web/
     product_controller.ex  # CRUD quản trị (/admin/products)
     api/                   # JSON API
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
-priv/repo/migrations/      # users, products, orders, order_items, user role
+priv/repo/migrations/      # users, products, orders, order_items, user role, product details
 priv/repo/seeds.exs        # Dữ liệu mẫu (12 sản phẩm + admin)
 assets/css/app.css         # Tailwind + CSS storefront/admin
 ```

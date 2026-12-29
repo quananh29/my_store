@@ -74,6 +74,9 @@ defmodule MyStoreWeb.Api.ProductController do
     %{
       id: product.id,
       product_name: product.product_name,
+      description: product.description,
+      sku: product.sku,
+      warranty_months: product.warranty_months,
       category: product.category,
       price: decimal_string(product.price),
       old_price: decimal_string(product.old_price),

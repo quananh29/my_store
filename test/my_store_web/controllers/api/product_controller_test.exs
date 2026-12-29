@@ -19,6 +19,9 @@ defmodule MyStoreWeb.Api.ProductControllerTest do
 
   @create_attrs %{
     "product_name" => "API Phone 256GB",
+    "sku" => "API-PHONE-256",
+    "description" => "API description",
+    "warranty_months" => 12,
     "category" => 1,
     "brand" => 1,
     "price" => "1000000",
@@ -38,6 +41,9 @@ defmodule MyStoreWeb.Api.ProductControllerTest do
     assert data["id"] == product.id
     assert data["product_name"] == "API Product A"
     assert data["price"] == "1000000.00"
+    assert data["sku"] == product.sku
+    assert data["description"] == "Mô tả sản phẩm mẫu"
+    assert data["warranty_months"] == 12
   end
 
   test "GET /api/products/:id returns a product", %{auth_conn: conn} do
@@ -52,8 +58,14 @@ defmodule MyStoreWeb.Api.ProductControllerTest do
     conn = post(conn, ~p"/api/products", %{"product" => @create_attrs})
     assert %{"data" => data} = json_response(conn, 201)
     assert data["product_name"] == "API Phone 256GB"
+    assert data["sku"] == "API-PHONE-256"
+    assert data["description"] == "API description"
+    assert data["warranty_months"] == 12
     assert data["price"] == "1000000.00"
-    assert Catalog.get_product!(data["id"]).product_name == "API Phone 256GB"
+    created = Catalog.get_product!(data["id"])
+    assert created.product_name == "API Phone 256GB"
+    assert created.sku == "API-PHONE-256"
+    assert created.warranty_months == 12
   end
 
   test "POST /api/products accepts top-level params", %{auth_conn: conn} do

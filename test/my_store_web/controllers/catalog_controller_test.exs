@@ -120,6 +120,9 @@ defmodule MyStoreWeb.CatalogControllerTest do
       product =
         product_fixture(%{
           product_name: "iPhone 15 Pro Max 256GB",
+          sku: "APL-IP15PM-256",
+          description: "Mô tả chi tiết iPhone 15 Pro Max với camera tele 5x.",
+          warranty_months: 24,
           category: 1,
           brand: 1,
           price: "8000000",
@@ -139,6 +142,12 @@ defmodule MyStoreWeb.CatalogControllerTest do
 
       assert response =~ product.product_name
       assert response =~ "Thông số sản phẩm"
+      assert response =~ "Mã sản phẩm: APL-IP15PM-256"
+      assert response =~ "SKU"
+      assert response =~ "Bảo hành"
+      assert response =~ "24 tháng"
+      assert response =~ "Mô tả sản phẩm"
+      assert response =~ "Mô tả chi tiết iPhone 15 Pro Max với camera tele 5x."
       assert response =~ "8.000.000₫"
       assert response =~ "10.000.000₫"
       assert response =~ "-20%"
