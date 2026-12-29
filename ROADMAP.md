@@ -37,9 +37,15 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Trang 404 thân thiện khi xem đơn của người khác / đơn khách vãng lai / mã không tồn tại.
   - Seed `admin@mystore.vn` có role `admin`; khách đăng ký mới mặc định `customer`.
 
+- [x] **Ngày 7 — Thông tin sản phẩm nâng cao**
+  - Thêm cột `sku` (unique), `description`, `warranty_months` (mặc định 12) cho sản phẩm.
+  - SKU được chuẩn hoá uppercase, validate định dạng/độ dài và chống trùng.
+  - Form admin thêm/sửa có SKU, bảo hành, mô tả; trang admin hiển thị SKU/mô tả.
+  - Trang chi tiết sản phẩm hiển thị SKU, bảo hành và mô tả; tìm kiếm catalog hỗ trợ cả SKU.
+  - Seeds cập nhật SKU/mô tả/bảo hành thực tế cho 12 sản phẩm.
+
 ## Kế hoạch tiếp theo
 
-- [ ] **Thông tin sản phẩm nâng cao**: mô tả chi tiết, SKU duy nhất, thời hạn bảo hành.
 - [ ] **Hình ảnh sản phẩm**: upload ảnh chính, gallery ảnh, hiển thị fallback.
 - [ ] **Quản lý kho**: biến động tồn kho, nhập/xuất kho, cảnh báo tồn thấp.
 - [ ] **Vận chuyển**: sổ địa chỉ khách hàng, phương thức giao hàng, phí ship.
