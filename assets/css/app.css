@@ -2887,3 +2887,59 @@
     gap: 8px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Product detail enrichment                                           */
+/* ------------------------------------------------------------------ */
+.detail-sku {
+  margin: -4px 0 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+  letter-spacing: 0.01em;
+}
+
+.detail-description {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.detail-description h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.detail-description p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #374151;
+  white-space: pre-line;
+}
+
+.product-sku-note {
+  margin-top: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.detail-item-wide {
+  grid-column: 1 / -1;
+}
+
+.product-description-text {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .detail-sku {
+    font-size: 12px;
+    word-break: break-word;
+  }
+}
