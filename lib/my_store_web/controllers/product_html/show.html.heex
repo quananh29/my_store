@@ -26,6 +26,14 @@
         <dd>{@product.product_name}</dd>
       </div>
       <div class="detail-item">
+        <dt>SKU</dt>
+        <dd>{@product.sku}</dd>
+      </div>
+      <div class="detail-item">
+        <dt>Bảo hành</dt>
+        <dd>{@product.warranty_months} tháng</dd>
+      </div>
+      <div class="detail-item">
         <dt>Danh mục</dt>
         <dd>{category_label(@product.category)}</dd>
       </div>
@@ -89,6 +97,10 @@
       <div class="detail-item">
         <dt>Cập nhật lần cuối</dt>
         <dd>{datetime(@product.updated_at)}</dd>
+      </div>
+      <div :if={@product.description not in [nil, ""]} class="detail-item detail-item-wide">
+        <dt>Mô tả sản phẩm</dt>
+        <dd class="product-description-text">{@product.description}</dd>
       </div>
     </dl>
   </div>

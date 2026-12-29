@@ -40,6 +40,7 @@
             <.link href={~p"/admin/products/#{product.id}"} class="product-link">
               {product.product_name}
             </.link>
+            <div class="product-sku-note">SKU: {product.sku}</div>
           </td>
           <td>{category_label(product.category)}</td>
           <td>{brand_label(product.brand)}</td>

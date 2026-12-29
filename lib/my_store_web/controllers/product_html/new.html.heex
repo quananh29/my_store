@@ -28,6 +28,31 @@
         </div>
 
         <.input
+          field={@form[:sku]}
+          type="text"
+          label="SKU"
+          required
+          placeholder="Ví dụ: APL-IP15PM-256"
+        />
+
+        <.input
+          field={@form[:warranty_months]}
+          type="number"
+          min="0"
+          label="Bảo hành (tháng)"
+        />
+
+        <div class="form-field-wide">
+          <.input
+            field={@form[:description]}
+            type="textarea"
+            label="Mô tả sản phẩm"
+            rows="5"
+            placeholder="Mô tả chi tiết sản phẩm..."
+          />
+        </div>
+
+        <.input
           field={@form[:category]}
           type="select"
           label="Danh mục"
