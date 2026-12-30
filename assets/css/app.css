@@ -3551,14 +3551,14 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .footer-dark {
-  background-color: var(--color-background-inverted);
-  color: var(--color-on-dark);
+  background-color: #0a1317;
+  color: #ffffff;
 }
 
 .footer-dark h3,
 .footer-dark .footer-about-text,
 .footer-dark .footer-social > a {
-  color: var(--color-on-dark);
+  color: #ffffff;
 }
 
 .footer-dark .footer-about-text {
