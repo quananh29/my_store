@@ -44,6 +44,10 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Trang chi tiết sản phẩm hiển thị SKU, bảo hành và mô tả; tìm kiếm catalog hỗ trợ cả SKU.
   - Seeds cập nhật SKU/mô tả/bảo hành thực tế cho 12 sản phẩm.
 
+- [x] **Giao diện — Astryx Neutral Theme (Meta)**
+  - Nghiên cứu Astryx (React 19 + StyleX, Beta, MIT) và tích hợp `@astryxdesign/theme-neutral` CSS tokens + font Figtree vào Phoenix HEEx.
+  - Chuyển toàn bộ màu sắc, typography, radius, shadow, button/card/form/table/badge sang token Astryx neutral.
+  - Tài liệu: `docs/ASTRYX_THEME.md`.
 - [x] **Ngày 8 — Upload ảnh sản phẩm & gallery**
   - Bảng `product_images` (ảnh chính `position = 0`, gallery `position >= 1`).
   - Module `MyStore.Storage`: validate JPG/PNG/WEBP, tối đa 5MB, lưu file vào `priv/static/uploads/products` (cấu hình qua `UPLOAD_DIR`), xoá file an toàn.
