@@ -61,6 +61,9 @@ defmodule MyStoreWeb.Router do
 
     resources "/products", ProductController
     resources "/orders", AdminOrderController, only: [:index, :show, :update]
+    get "/inventory", AdminInventoryController, :index
+    get "/inventory/:product_id", AdminInventoryController, :show
+    post "/inventory/:product_id/adjust", AdminInventoryController, :adjust
   end
 
   scope "/account", MyStoreWeb do

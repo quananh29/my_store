@@ -1,0 +1,192 @@
+<div class="crud-container inventory-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Quản lý kho</h1>
+      <p class="crud-subtitle">
+        Theo dõi tồn kho, điều chỉnh nhập/xuất và xem lịch sử biến động.
+      </p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
+      <.link href={~p"/admin/orders"} class="btn-secondary">Đơn hàng</.link>
+      <.link href={~p"/admin/products"} class="btn-secondary">Sản phẩm</.link>
+    </div>
+  </div>
+
+  <div class="admin-order-summary inventory-summary">
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Tổng sản phẩm</span>
+      <strong class="admin-stat-value">{@summary.total_products}</strong>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Tổng tồn kho</span>
+      <strong class="admin-stat-value">{@summary.total_units}</strong>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Sắp hết hàng (≤ {@low_stock_threshold})</span>
+      <strong class="admin-stat-value">{@summary.low_stock_count}</strong>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Hết hàng</span>
+      <strong class="admin-stat-value">{@summary.out_of_stock_count}</strong>
+    </div>
+  </div>
+
+  <div class="admin-filter-card inventory-filter-card">
+    <form action={~p"/admin/inventory"} method="get" class="admin-order-filter-form">
+      <div class="admin-filter-search">
+        <label for="inventory-q" class="filter-label">Tìm sản phẩm</label>
+        <input
+          id="inventory-q"
+          type="search"
+          name="q"
+          value={@filters["q"]}
+          class="filter-input"
+          placeholder="Tên sản phẩm hoặc SKU..."
+        />
+      </div>
+
+      <div class="inventory-filter-select">
+        <label for="inventory-stock" class="filter-label">Mức tồn kho</label>
+        <select id="inventory-stock" name="stock" class="filter-select">
+          <option value="" selected={@filters["stock"] == ""}>Tất cả</option>
+          <option value="low" selected={@filters["stock"] == "low"}>
+            Sắp hết hàng (1–{@low_stock_threshold})
+          </option>
+          <option value="out" selected={@filters["stock"] == "out"}>Hết hàng</option>
+        </select>
+      </div>
+
+      <div class="admin-filter-actions">
+        <button type="submit" class="btn-primary">Tìm kiếm</button>
+        <.link
+          :if={@filters["q"] != "" or @filters["stock"] != ""}
+          href={~p"/admin/inventory"}
+          class="btn-secondary"
+        >
+          Xoá lọc
+        </.link>
+      </div>
+    </form>
+  </div>
+
+  <div :if={@products == []} class="empty-state">
+    <p class="empty-title">Không tìm thấy sản phẩm phù hợp</p>
+    <p class="empty-text">Thử thay đổi từ khoá hoặc bộ lọc mức tồn kho.</p>
+    <.link href={~p"/admin/inventory"} class="btn-primary">Xem tất cả sản phẩm</.link>
+  </div>
+
+  <div :if={@products != []} class="table-wrapper">
+    <table class="data-table inventory-table">
+      <thead>
+        <tr>
+          <th>Sản phẩm</th>
+          <th>Danh mục</th>
+          <th>Tồn kho</th>
+          <th>Trạng thái kho</th>
+          <th>Cập nhật</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={product <- @products}>
+          <td>
+            <.link href={~p"/admin/products/#{product.id}"} class="product-link">
+              {product.product_name}
+            </.link>
+            <div class="product-sku-note">SKU: {product.sku}</div>
+          </td>
+          <td>{category_label(product.category)}</td>
+          <td>
+            <span class={[
+              "stock-number",
+              Inventory.low_stock?(product.stock_quantity) && "stock-number-low",
+              Inventory.out_of_stock?(product.stock_quantity) && "stock-number-out"
+            ]}>
+              {product.stock_quantity}
+            </span>
+            <span
+              :if={Inventory.low_stock?(product.stock_quantity)}
+              class="badge badge-amber low-stock-badge"
+            >
+              Sắp hết hàng
+            </span>
+            <span
+              :if={Inventory.out_of_stock?(product.stock_quantity)}
+              class="badge badge-red low-stock-badge"
+            >
+              Hết hàng
+            </span>
+          </td>
+          <td>
+            <span class={[
+              "badge",
+              product.stock_status == 0 && "badge-green",
+              product.stock_status == 1 && "badge-red",
+              product.stock_status == 2 && "badge-amber"
+            ]}>
+              {stock_status_label(product.stock_status)}
+            </span>
+          </td>
+          <td class="whitespace-nowrap">{datetime(product.updated_at)}</td>
+          <td class="table-actions">
+            <.link href={~p"/admin/inventory/#{product.id}"} class="btn-sm">Điều chỉnh</.link>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="inventory-history-section">
+    <div class="section-heading">
+      <h2>Biến động tồn kho gần đây</h2>
+    </div>
+
+    <div :if={@movements == []} class="empty-state">
+      <p class="empty-title">Chưa có biến động tồn kho</p>
+      <p class="empty-text">Lịch sử nhập/xuất/điều chỉnh và bán hàng sẽ hiển thị tại đây.</p>
+    </div>
+
+    <div :if={@movements != []} class="table-wrapper">
+      <table class="data-table movement-table">
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Sản phẩm</th>
+            <th>Loại</th>
+            <th>Thay đổi</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={movement <- @movements}>
+            <td class="whitespace-nowrap">{datetime(movement.inserted_at)}</td>
+            <td>
+              <.link
+                :if={movement.product}
+                href={~p"/admin/products/#{movement.product.id}"}
+                class="product-link"
+              >
+                {movement.product.product_name}
+              </.link>
+              <span :if={!movement.product}>Sản phẩm đã xoá</span>
+            </td>
+            <td>{StockMovement.reason_label(movement.reason)}</td>
+            <td class={["movement-delta", movement_class(movement.quantity_change)]}>
+              {format_delta(movement.quantity_change)}
+            </td>
+            <td>
+              {movement.note || "—"}
+              <span :if={movement.order_id} class="movement-order">
+                ·
+                <.link href={~p"/admin/orders/#{movement.order_id}"} class="order-code-link">
+                  {if movement.order, do: movement.order.order_code, else: "##{movement.order_id}"}
+                </.link>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

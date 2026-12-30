@@ -4,6 +4,7 @@ defmodule MyStoreWeb.ProductHTML do
   import MyStoreWeb.Format
 
   alias MyStore.Catalog.Product
+  alias MyStore.Inventory
 
   embed_templates "product_html/*"
 
