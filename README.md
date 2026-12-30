@@ -15,6 +15,7 @@
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `sku`, `description`, `warranty_months`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`); SKU duy nhất, chuẩn hoá uppercase; tìm kiếm catalog theo tên hoặc SKU.
 - **Chi tiết sản phẩm nâng cao**: hiển thị SKU, thời hạn bảo hành và mô tả chi tiết sản phẩm; API JSON trả thêm `sku`, `description`, `warranty_months`.
 - **Ảnh sản phẩm & gallery**: admin upload/thay thế/xoá ảnh chính và ảnh gallery (JPG/PNG/WEBP, tối đa 5MB); lưu local tại `priv/static/uploads/products` (có thể đặt `UPLOAD_DIR`); product card/trang chi tiết hiển thị ảnh thật kèm gallery thumbnail, fallback placeholder khi chưa có ảnh.
+- **Giao diện Astryx (Meta)**: dùng chính thức token/CSS/font của `@astryxdesign/theme-neutral` (Astryx Beta, MIT) — Figtree font, palette neutral, radius/shadow/typography tokens; root layout bật `data-astryx-theme="neutral" data-theme="light"`. Chi tiết nghiên cứu & tích hợp: [docs/ASTRYX_THEME.md](docs/ASTRYX_THEME.md).
 - **Xác thực & phân quyền**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản; vai trò `admin` / `customer` (mặc định `customer`, không tự nâng quyền từ form).
 - **Lịch sử đơn hàng khách hàng** (`/account/orders`, `/account/orders/:order_code`): khách đã đăng nhập xem danh sách đơn của mình, trạng thái, tổng tiền, chi tiết sản phẩm/thông tin nhận hàng; 404 thân thiện khi xem đơn không thuộc tài khoản.
 - **JSON API + JWT**:
@@ -106,5 +107,8 @@ lib/my_store_web/
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
 priv/repo/migrations/      # users, products, orders, order_items, product details, product_images
 priv/repo/seeds.exs        # Dữ liệu mẫu (12 sản phẩm + admin)
-assets/css/app.css         # Tailwind + CSS storefront/admin
+docs/ASTRYX_THEME.md       # Nghiên cứu Astryx & ghi chú tích hợp theme
+assets/css/app.css         # Tailwind + Astryx theme tokens + CSS storefront/admin
+assets/vendor/astryx/      # Astryx theme-neutral CSS + license (vendored)
+priv/static/fonts/astryx/  # Figtree woff2 fonts + license
 ```
