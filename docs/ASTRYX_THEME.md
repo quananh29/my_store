@@ -20,11 +20,21 @@ Tài liệu nghiên cứu và ghi chú tích hợp **Astryx** (Meta Open Source 
 - Token được scope theo `[data-astryx-theme="<slug>"]` (dùng `@scope` và cascade layers `reset`, `astryx-base`, `astryx-theme`).
 - Có thể dùng theme CSS độc lập với React: chỉ cần import `theme.css` + fonts và đặt `data-astryx-theme` trên `<html>`, sau đó dùng `var(--color-...)`, `var(--radius-...)` trong CSS thường.
 
-## 3. Quyết định tích hợp cho MyStore (Phoenix)
+## 3. Tích hợp cho MyStore (Phoenix + React islands)
 
-MyStore là ứng dụng **Phoenix server-rendered HEEx + Tailwind/custom CSS**, không dùng React runtime. Việc thay toàn bộ UI bằng React components của Astryx sẽ cần thêm React islands/rewrite view — chưa cần thiết ở giai đoạn này.
+MyStore là ứng dụng **Phoenix server-rendered HEEx + Tailwind/custom CSS**. Để dùng React components Astryx thật sự mà vẫn giữ kiến trúc Phoenix, đã tích hợp theo mô hình **React islands**:
 
-Thay vào đó, đã tích hợp **Astryx Neutral Theme chính thức** ở tầng token/CSS/font và chuyển toàn bộ giao diện sang ngôn ngữ thiết kế Astryx:
+- Thêm `assets/package.json` + lock: `react@19`, `react-dom@19`, `@astryxdesign/core@0.7.36`, `@astryxdesign/theme-neutral@0.7.36`, `@stylexjs/stylex`.
+- `mix assets.setup` chạy thêm `npm install` trong `assets/`; Dockerfile cài `nodejs`/`npm`.
+- `esbuild` bật `--jsx=automatic`, bundle `assets/js/astryx_islands.jsx` cùng `app.js`.
+- Vendor **Astryx core CSS** (`reset.css`, `astryx.css`) và **theme-neutral** CSS trong `assets/vendor/astryx/`.
+  - `astryx.css` được unwrap khỏi `@layer astryx-base` (giữ nguyên nội dung, thêm ghi chú) để tương thích cascade với Tailwind v3 preflight; `reset.css` vẫn ở `@layer reset`.
+- **React islands đã triển khai thật**:
+  1. `theme-toggle` (trong header): dùng Astryx `Button` để chuyển **light/dark mode**, lưu `localStorage("my_store_theme")`, fallback theo `prefers-color-scheme`, đồng bộ `html[data-theme]` + phát event cho mọi island.
+  2. `product-gallery` (trang chi tiết sản phẩm): dùng Astryx `Card`, `Badge`, `Button` cho ảnh chính, badge giảm giá/hàng mới và thumbnail gallery; dữ liệu truyền qua `data-props` JSON, vẫn giữ fallback server-rendered khi chưa có JS.
+- **Dark/Light mode**: inline bootstrap script trong `<head>` đặt `data-theme` trước khi CSS render để tránh flash; CSS dark-mode overrides cho các utility Tailwind dùng trong core components; toàn bộ token Astryx (`light-dark(...)`) tự đổi theo `color-scheme`.
+
+Bên cạnh đó, **Astryx Neutral Theme chính thức** đã được tích hợp ở tầng token/CSS/font cho toàn bộ giao diện:
 
 - Vendor `@astryxdesign/theme-neutral@0.7.36/dist/theme.css` tại `assets/vendor/astryx/theme-neutral/theme.css` (kèm `LICENSE.txt` MIT).
 - Import theme + font vào `assets/css/app.css`:
@@ -46,13 +56,12 @@ Thay vào đó, đã tích hợp **Astryx Neutral Theme chính thức** ở tầ
 
 ## 4. Giới hạn hiện tại & hướng phát triển
 
-- MyStore **chưa nhúng React 19 / StyleX runtime** nên chưa dùng trực tiếp các component JS của Astryx (`<Button>`, `<Table>`, `<AppShell>`...). Các component HEEx hiện tại được style bằng chính token/theme Astryx.
-- Nếu muốn dùng React components Astryx thật sự:
-  1. Thêm React 19 + `@astryxdesign/core` + theme package vào `assets/`.
-  2. Tạo các React island (mount từ `assets/js/app.js`) hoặc chuyển trang sang client-side/React.
-  3. Bọc `<Theme theme={neutralTheme}>` và dùng component Astryx.
+- Các React island hiện tại: `theme-toggle`, `product-gallery`. Phần còn lại của UI vẫn là HEEx/CSS dùng chung token Astryx (chưa chuyển toàn bộ trang sang React).
+- Muốn thêm Astryx component mới: tạo component trong `assets/js/astryx_islands.jsx`, import subpath cụ thể (vd. `@astryxdesign/core/Table`), đăng ký vào object `islands`, rồi đặt `<div data-astryx-island="ten-island" data-props={...}>` trong HEEx.
+- Có thể mở rộng dần: filter/sort catalog, bảng admin, giỏ hàng/checkout thành React islands nếu muốn.
 - Muốn đổi sang theme khác (butter/matcha/stone...): tải `dist/theme.css` + fonts của package tương ứng, đổi import và `data-astryx-theme="<slug>"`.
 - Token màu của theme-neutral là neutral (đen/trắng/xám) theo đúng bản official; có thể tuỳ biến accent bằng cách override token `--color-accent`, `--color-on-accent` nếu muốn giữ màu thương hiệu riêng.
+- Bundle React + Astryx ~675KB (minified, trước gzip); có thể tách island theo route sau này nếu cần tối ưu thêm.
 
 ## 5. Tài nguyên tham khảo
 
