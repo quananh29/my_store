@@ -44,9 +44,15 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Trang chi tiết sản phẩm hiển thị SKU, bảo hành và mô tả; tìm kiếm catalog hỗ trợ cả SKU.
   - Seeds cập nhật SKU/mô tả/bảo hành thực tế cho 12 sản phẩm.
 
+- [x] **Ngày 8 — Upload ảnh sản phẩm & gallery**
+  - Bảng `product_images` (ảnh chính `position = 0`, gallery `position >= 1`).
+  - Module `MyStore.Storage`: validate JPG/PNG/WEBP, tối đa 5MB, lưu file vào `priv/static/uploads/products` (cấu hình qua `UPLOAD_DIR`), xoá file an toàn.
+  - Admin có thể upload/thay thế/xoá ảnh chính, upload nhiều ảnh gallery, xoá từng ảnh gallery.
+  - Storefront hiển thị ảnh thật trên product card, trang chi tiết + gallery thumbnail đổi ảnh chính; fallback placeholder khi chưa có ảnh.
+  - Xoá sản phẩm sẽ xoá luôn file ảnh đã lưu.
+
 ## Kế hoạch tiếp theo
 
-- [ ] **Hình ảnh sản phẩm**: upload ảnh chính, gallery ảnh, hiển thị fallback.
 - [ ] **Quản lý kho**: biến động tồn kho, nhập/xuất kho, cảnh báo tồn thấp.
 - [ ] **Vận chuyển**: sổ địa chỉ khách hàng, phương thức giao hàng, phí ship.
 - [ ] **Đánh giá sản phẩm**: khách đánh giá, xếp hạng sao.
