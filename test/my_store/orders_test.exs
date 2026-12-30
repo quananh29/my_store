@@ -2,6 +2,7 @@ defmodule MyStore.OrdersTest do
   use MyStore.DataCase
 
   alias MyStore.Catalog
+  alias MyStore.Inventory.StockMovement
   alias MyStore.Orders
   alias MyStore.Orders.{Order, OrderItem}
   alias MyStore.Repo
@@ -466,6 +467,64 @@ defmodule MyStore.OrdersTest do
       assert {:ok, same} = Orders.update_order_status(order, "pending")
       assert same.status == "pending"
       assert Catalog.get_product!(product.id).stock_quantity == 3
+    end
+  end
+
+  describe "stock movements" do
+    test "placing an order records a stock movement per item" do
+      first = product_fixture(%{product_name: "Movement Phone", stock_quantity: 10})
+      second = product_fixture(%{product_name: "Movement Cable", stock_quantity: 10})
+
+      assert {:ok, order} =
+               Orders.place_order(
+                 %{to_string(first.id) => 2, to_string(second.id) => 1},
+                 @valid_attrs
+               )
+
+      movements = Repo.all(from m in StockMovement, order_by: m.id)
+      assert length(movements) == 2
+
+      first_movement = Enum.find(movements, &(&1.product_id == first.id))
+      assert first_movement.order_id == order.id
+      assert first_movement.reason == "order_placed"
+      assert first_movement.quantity_change == -2
+      assert first_movement.note =~ order.order_code
+
+      second_movement = Enum.find(movements, &(&1.product_id == second.id))
+      assert second_movement.order_id == order.id
+      assert second_movement.quantity_change == -1
+    end
+
+    test "cancelling an order records a restore movement once" do
+      product = product_fixture(%{product_name: "Restore Movement", stock_quantity: 10})
+      order = place_order_with(product, 3)
+
+      assert {:ok, cancelled} = Orders.update_order_status(order, "cancelled")
+
+      movements =
+        Repo.all(from m in StockMovement, where: m.product_id == ^product.id, order_by: m.id)
+
+      assert length(movements) == 2
+
+      restore = Enum.find(movements, &(&1.reason == "order_cancelled"))
+      assert restore.order_id == order.id
+      assert restore.quantity_change == 3
+      assert restore.note =~ order.order_code
+
+      assert {:ok, _same} = Orders.update_order_status(cancelled, "cancelled")
+
+      assert Repo.aggregate(from(m in StockMovement, where: m.product_id == ^product.id), :count) ==
+               2
+    end
+
+    test "failed order placement records no movement" do
+      product = product_fixture(%{stock_quantity: 1})
+
+      assert {:error, {:invalid_cart, {:insufficient_stock, _, 1}}} =
+               Orders.place_order(%{to_string(product.id) => 2}, @valid_attrs)
+
+      assert Repo.aggregate(StockMovement, :count) == 0
+      assert Catalog.get_product!(product.id).stock_quantity == 1
     end
   end
 
