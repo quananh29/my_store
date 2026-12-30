@@ -18,6 +18,9 @@ config :my_store, MyStore.Repo,
 # Use a low bcrypt cost in tests to keep the suite fast.
 config :bcrypt_elixir, log_rounds: 4
 
+# Keep test uploads out of the repository static directory.
+config :my_store, :upload_dir, Path.expand("../tmp/test_uploads/products", __DIR__)
+
 # We don't run a server during test. If one is required,
 # you can enable the server option below.
 config :my_store, MyStoreWeb.Endpoint,

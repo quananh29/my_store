@@ -45,6 +45,8 @@ defmodule MyStore.Catalog.Product do
     field :installment, :boolean, default: true
     field :brand, :integer, default: 1
 
+    has_many :images, MyStore.Catalog.ProductImage
+
     timestamps(type: :utc_datetime)
   end
 
@@ -109,6 +111,27 @@ defmodule MyStore.Catalog.Product do
   end
 
   defp normalize_sku(sku), do: sku
+
+  @doc """
+  Returns the primary image record for a product, or nil when no image was
+  loaded/uploaded.
+  """
+  def primary_image(%__MODULE__{images: images}) when is_list(images) do
+    Enum.find(images, &(&1.position == 0))
+  end
+
+  def primary_image(%__MODULE__{}), do: nil
+
+  @doc """
+  Returns gallery images (position > 0) sorted by position.
+  """
+  def gallery_images(%__MODULE__{images: images}) when is_list(images) do
+    images
+    |> Enum.filter(&(&1.position > 0))
+    |> Enum.sort_by(& &1.position)
+  end
+
+  def gallery_images(%__MODULE__{}), do: []
 
   def category_options, do: @categories
   def brand_options, do: @brands

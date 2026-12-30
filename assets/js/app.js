@@ -42,3 +42,17 @@ liveSocket.connect()
 // >> liveSocket.disableLatencySim()
 window.liveSocket = liveSocket
 
+
+// Product gallery: clicking a thumbnail swaps the main product image.
+document.addEventListener("click", (event) => {
+  const thumb = event.target.closest("[data-gallery-src]")
+  if (!thumb) return
+
+  const mainImage = document.getElementById("product-main-image")
+  if (!mainImage) return
+
+  mainImage.src = thumb.dataset.gallerySrc
+  document
+    .querySelectorAll(".detail-gallery-thumb")
+    .forEach((element) => element.classList.toggle("active", element === thumb))
+})

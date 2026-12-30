@@ -14,6 +14,7 @@
 - **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu quyền **admin**): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `sku`, `description`, `warranty_months`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`); SKU duy nhất, chuẩn hoá uppercase; tìm kiếm catalog theo tên hoặc SKU.
 - **Chi tiết sản phẩm nâng cao**: hiển thị SKU, thời hạn bảo hành và mô tả chi tiết sản phẩm; API JSON trả thêm `sku`, `description`, `warranty_months`.
+- **Ảnh sản phẩm & gallery**: admin upload/thay thế/xoá ảnh chính và ảnh gallery (JPG/PNG/WEBP, tối đa 5MB); lưu local tại `priv/static/uploads/products` (có thể đặt `UPLOAD_DIR`); product card/trang chi tiết hiển thị ảnh thật kèm gallery thumbnail, fallback placeholder khi chưa có ảnh.
 - **Xác thực & phân quyền**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản; vai trò `admin` / `customer` (mặc định `customer`, không tự nâng quyền từ form).
 - **Lịch sử đơn hàng khách hàng** (`/account/orders`, `/account/orders/:order_code`): khách đã đăng nhập xem danh sách đơn của mình, trạng thái, tổng tiền, chi tiết sản phẩm/thông tin nhận hàng; 404 thân thiện khi xem đơn không thuộc tài khoản.
 - **JSON API + JWT**:
@@ -79,8 +80,10 @@ lib/my_store/
   orders.ex                # Context đơn hàng: đặt hàng, tìm/lọc/phân trang, cập nhật trạng thái + hoàn kho
   orders/order.ex          # Schema + changeset Order (khách hàng, trạng thái, tổng tiền)
   orders/order_item.ex     # Schema OrderItem (snapshot sản phẩm)
+  storage.ex               # Validate/lưu/xoá ảnh upload local (JPG/PNG/WEBP, max 5MB)
   catalog.ex               # Context sản phẩm: CRUD, tìm kiếm/lọc/sắp xếp/phân trang
-  catalog/product.ex       # Schema + changeset Product
+  catalog/product.ex       # Schema + changeset Product (ảnh chính/gallery helpers)
+  catalog/product_image.ex # Schema ProductImage (file_path, position)
 lib/my_store_web/
   router.ex                # Route storefront công khai, admin, auth, API
   user_auth.ex             # Session auth (port từ Devise)
@@ -101,7 +104,7 @@ lib/my_store_web/
     product_controller.ex  # CRUD quản trị (/admin/products)
     api/                   # JSON API
   format.ex                # Format giá tiền, ngày giờ, phần trăm giảm giá
-priv/repo/migrations/      # users, products, orders, order_items, user role, product details
+priv/repo/migrations/      # users, products, orders, order_items, product details, product_images
 priv/repo/seeds.exs        # Dữ liệu mẫu (12 sản phẩm + admin)
 assets/css/app.css         # Tailwind + CSS storefront/admin
 ```

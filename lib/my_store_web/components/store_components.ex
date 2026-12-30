@@ -17,11 +17,12 @@ defmodule MyStoreWeb.StoreComponents do
 
   def store_product_card(assigns) do
     assigns =
-      assign(
-        assigns,
+      assigns
+      |> assign(
         :discount,
         discount_percent(assigns.product.price, assigns.product.old_price)
       )
+      |> assign(:primary_image, Product.primary_image(assigns.product))
 
     ~H"""
     <div class="tmpl-item-product">
@@ -32,7 +33,16 @@ defmodule MyStoreWeb.StoreComponents do
           aria-label={"Xem #{@product.product_name}"}
         >
           <div class="product-image">
-            <div class="product-placeholder">
+            <img
+              :if={@primary_image}
+              class="img-responsive img-prd product-photo"
+              src={@primary_image.file_path}
+              width="170"
+              height="170"
+              loading="lazy"
+              alt={@product.product_name}
+            />
+            <div :if={is_nil(@primary_image)} class="product-placeholder">
               <span>{product_initial(@product.product_name)}</span>
             </div>
             <div class="box-absolute">

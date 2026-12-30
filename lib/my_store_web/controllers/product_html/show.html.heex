@@ -102,6 +102,19 @@
         <dt>Mô tả sản phẩm</dt>
         <dd class="product-description-text">{@product.description}</dd>
       </div>
+      <div :if={@product.images != []} class="detail-item detail-item-wide">
+        <dt>Hình ảnh sản phẩm</dt>
+        <dd>
+          <div class="admin-image-gallery">
+            <div
+              :for={image <- Enum.sort_by(@product.images, & &1.position)}
+              class="admin-image-gallery-item"
+            >
+              <img src={image.file_path} alt={"Ảnh sản phẩm #{image.position}"} />
+            </div>
+          </div>
+        </dd>
+      </div>
     </dl>
   </div>
 </div>
