@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { Theme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Badge } from "@astryxdesign/core/Badge";
 
 const THEME_STORAGE_KEY = "my_store_theme";
 const THEME_CHANGE_EVENT = "astryx-theme-change";
@@ -71,8 +73,71 @@ function ThemeToggle() {
   );
 }
 
+
+function ProductGallery({ productName, images = [], badges = [] }) {
+  const [mode] = useAstryxMode();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeImage = images[activeIndex] || images[0];
+
+  if (!activeImage) return null;
+
+  return (
+    <Theme theme={neutralTheme} mode={mode}>
+      <div className="astryx-gallery-island">
+        <Card padding={3} elevation="low" className="astryx-gallery-card">
+          <div className="astryx-gallery-main">
+            <img
+              className="astryx-gallery-main-image"
+              src={activeImage.src}
+              alt={activeImage.alt || productName}
+            />
+          </div>
+          {badges.length > 0 ? (
+            <div className="astryx-gallery-badges">
+              {badges.map((badge, index) => (
+                <Badge
+                  key={`${badge.label}-${index}`}
+                  variant={badge.variant || "neutral"}
+                  label={badge.label}
+                />
+              ))}
+            </div>
+          ) : null}
+        </Card>
+
+        {images.length > 1 ? (
+          <div className="astryx-gallery-thumbs" role="group" aria-label="Ảnh sản phẩm">
+            {images.map((image, index) => (
+              <Button
+                key={`${image.src}-${index}`}
+                label={`Xem ảnh ${index + 1} của ${productName}`}
+                variant={index === activeIndex ? "primary" : "secondary"}
+                size="sm"
+                className={
+                  index === activeIndex
+                    ? "astryx-gallery-thumb is-active"
+                    : "astryx-gallery-thumb"
+                }
+                onClick={() => setActiveIndex(index)}
+              >
+                <img
+                  className="astryx-gallery-thumb-image"
+                  src={image.src}
+                  alt={image.alt || productName}
+                  loading="lazy"
+                />
+              </Button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </Theme>
+  );
+}
+
 const islands = {
   "theme-toggle": ThemeToggle,
+  "product-gallery": ProductGallery,
 };
 
 function readProps(element) {

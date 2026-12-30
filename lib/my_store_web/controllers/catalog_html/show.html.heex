@@ -12,7 +12,11 @@
   </nav>
 
   <div class="product-detail">
-    <div class="product-detail-media">
+    <div
+      class="product-detail-media"
+      data-astryx-island={gallery_island?(@product) && "product-gallery"}
+      data-props={gallery_island?(@product) && gallery_island_json(@product)}
+    >
       <div :if={Product.primary_image(@product)} class="detail-image-wrap">
         <img
           id="product-main-image"
