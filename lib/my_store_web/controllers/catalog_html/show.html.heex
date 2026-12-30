@@ -13,7 +13,15 @@
 
   <div class="product-detail">
     <div class="product-detail-media">
-      <div class="detail-placeholder">
+      <div :if={Product.primary_image(@product)} class="detail-image-wrap">
+        <img
+          id="product-main-image"
+          src={Product.primary_image(@product).file_path}
+          alt={@product.product_name}
+          class="detail-image"
+        />
+      </div>
+      <div :if={is_nil(Product.primary_image(@product))} class="detail-placeholder">
         <span>{product_initial(@product.product_name)}</span>
       </div>
       <div class="detail-media-badges">
@@ -24,6 +32,22 @@
         >
           -{discount_percent(@product.price, @product.old_price)}%
         </span>
+      </div>
+
+      <div :if={Product.gallery_images(@product) != []} class="detail-gallery">
+        <button
+          :for={{image, index} <- Enum.with_index(Product.gallery_images(@product))}
+          type="button"
+          class={["detail-gallery-thumb", index == 0 && "active"]}
+          data-gallery-src={image.file_path}
+          aria-label={"Xem ảnh #{index + 1}"}
+        >
+          <img
+            src={image.file_path}
+            alt={"Ảnh #{index + 1} của #{@product.product_name}"}
+            loading="lazy"
+          />
+        </button>
       </div>
     </div>
 
