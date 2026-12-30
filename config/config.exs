@@ -9,7 +9,8 @@ import Config
 
 config :my_store,
   ecto_repos: [MyStore.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  upload_dir: Path.expand("../priv/static/uploads/products", __DIR__)
 
 # Configures the endpoint
 config :my_store, MyStoreWeb.Endpoint,

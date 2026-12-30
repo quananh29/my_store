@@ -7,7 +7,8 @@ defmodule MyStore.Catalog do
   import Ecto.Query, warn: false
 
   alias MyStore.Repo
-  alias MyStore.Catalog.Product
+  alias MyStore.Storage
+  alias MyStore.Catalog.{Product, ProductImage}
 
   @per_page 9
 
@@ -16,6 +17,7 @@ defmodule MyStore.Catalog do
   """
   def list_products do
     Repo.all(from p in Product, order_by: [desc: p.inserted_at, desc: p.id])
+    |> Repo.preload(:images)
   end
 
   def list_recent_products(limit \\ 8) do
@@ -24,6 +26,7 @@ defmodule MyStore.Catalog do
         order_by: [desc: p.inserted_at, desc: p.id],
         limit: ^limit
     )
+    |> Repo.preload(:images)
   end
 
   def discounted_products(limit \\ 5) do
@@ -33,6 +36,7 @@ defmodule MyStore.Catalog do
         order_by: [desc: p.inserted_at, desc: p.id],
         limit: ^limit
     )
+    |> Repo.preload(:images)
   end
 
   def related_products(%Product{} = product, limit \\ 4) do
@@ -42,6 +46,7 @@ defmodule MyStore.Catalog do
         order_by: [desc: p.inserted_at, desc: p.id],
         limit: ^limit
     )
+    |> Repo.preload(:images)
   end
 
   @doc """
@@ -73,6 +78,7 @@ defmodule MyStore.Catalog do
       |> limit(@per_page)
       |> offset(^((page - 1) * @per_page))
       |> Repo.all()
+      |> Repo.preload(:images)
 
     %{
       products: products,
@@ -111,8 +117,14 @@ defmodule MyStore.Catalog do
     |> Map.new()
   end
 
-  def get_product(id), do: Repo.get(Product, id)
-  def get_product!(id), do: Repo.get!(Product, id)
+  def get_product(id) do
+    case Repo.get(Product, id) do
+      nil -> nil
+      product -> Repo.preload(product, :images)
+    end
+  end
+
+  def get_product!(id), do: Repo.get!(Product, id) |> Repo.preload(:images)
 
   @doc """
   Fetches a product from a path id, raising `Ecto.NoResultsError` (404) for
@@ -137,7 +149,120 @@ defmodule MyStore.Catalog do
     |> Repo.update()
   end
 
-  def delete_product(%Product{} = product), do: Repo.delete(product)
+  def delete_product(%Product{} = product) do
+    images = Repo.all(from i in ProductImage, where: i.product_id == ^product.id)
+    result = Repo.delete(product)
+
+    if match?({:ok, _product}, result) do
+      Enum.each(images, &Storage.delete_image(&1.file_path))
+    end
+
+    result
+  end
+
+  @doc """
+  Replaces the product's primary image (position 0), deleting the previous
+  file after the new image is stored successfully.
+  """
+  def replace_primary_image(%Product{} = product, %Plug.Upload{} = upload) do
+    with {:ok, file_path} <- Storage.store_image(upload) do
+      existing = Repo.get_by(ProductImage, product_id: product.id, position: 0)
+
+      result =
+        if existing do
+          existing
+          |> ProductImage.changeset(%{file_path: file_path})
+          |> Repo.update()
+        else
+          %ProductImage{}
+          |> ProductImage.changeset(%{
+            product_id: product.id,
+            file_path: file_path,
+            position: 0
+          })
+          |> Repo.insert()
+        end
+
+      case result do
+        {:ok, image} ->
+          if existing, do: Storage.delete_image(existing.file_path)
+          {:ok, image}
+
+        {:error, changeset} ->
+          Storage.delete_image(file_path)
+          {:error, changeset}
+      end
+    end
+  end
+
+  @doc """
+  Appends a gallery image (position >= 1) to the product.
+  """
+  def add_gallery_image(%Product{} = product, %Plug.Upload{} = upload) do
+    with {:ok, file_path} <- Storage.store_image(upload) do
+      position = next_gallery_position(product)
+
+      result =
+        %ProductImage{}
+        |> ProductImage.changeset(%{
+          product_id: product.id,
+          file_path: file_path,
+          position: position
+        })
+        |> Repo.insert()
+
+      case result do
+        {:ok, image} ->
+          {:ok, image}
+
+        {:error, changeset} ->
+          Storage.delete_image(file_path)
+          {:error, changeset}
+      end
+    end
+  end
+
+  def delete_primary_image(%Product{} = product) do
+    case Repo.get_by(ProductImage, product_id: product.id, position: 0) do
+      nil ->
+        :ok
+
+      image ->
+        {:ok, _image} = Repo.delete(image)
+        Storage.delete_image(image.file_path)
+        :ok
+    end
+  end
+
+  def delete_gallery_image(%Product{} = product, image_id) do
+    with {id, ""} <- Integer.parse(to_string(image_id)),
+         %ProductImage{position: position} = image
+         when position > 0 <-
+           Repo.get_by(ProductImage, id: id, product_id: product.id) do
+      {:ok, _image} = Repo.delete(image)
+      Storage.delete_image(image.file_path)
+      :ok
+    else
+      _ -> :ok
+    end
+  end
+
+  def delete_gallery_images(%Product{} = product, image_ids) do
+    image_ids
+    |> List.wrap()
+    |> Enum.each(&delete_gallery_image(product, &1))
+  end
+
+  defp next_gallery_position(%Product{} = product) do
+    max_position =
+      Repo.one(
+        from i in ProductImage,
+          where: i.product_id == ^product.id,
+          select: max(i.position)
+      )
+
+    (max_position || 0) + 1
+  end
 
   def change_product(%Product{} = product, attrs \\ %{}) do
     Product.changeset(product, attrs)
