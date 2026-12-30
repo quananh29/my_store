@@ -18,6 +18,7 @@ defmodule MyStoreWeb.ConnCase do
       import Phoenix.ConnTest
       import MyStore.AccountsFixtures
       import MyStore.CatalogFixtures
+      import MyStore.UploadFixtures
       import MyStoreWeb.ConnCase
     end
   end
