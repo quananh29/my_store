@@ -10,7 +10,7 @@
   </div>
 
   <div class="form-card">
-    <.simple_form for={@form} action={~p"/admin/products/#{@product.id}"} method="put">
+    <.simple_form for={@form} action={~p"/admin/products/#{@product.id}"} method="put" multipart>
       <:actions>
         <.link href={~p"/admin/products/#{@product.id}"} class="btn-secondary">Huỷ</.link>
         <.button type="submit" class="btn-primary">Lưu thay đổi</.button>
@@ -48,6 +48,62 @@
             label="Mô tả sản phẩm"
             rows="5"
             placeholder="Mô tả chi tiết sản phẩm..."
+          />
+        </div>
+
+        <div :if={Product.primary_image(@product)} class="form-field-wide image-upload-field">
+          <span class="filter-label">Ảnh chính hiện tại</span>
+          <div class="admin-image-preview">
+            <img
+              src={Product.primary_image(@product).file_path}
+              alt={@product.product_name}
+            />
+          </div>
+          <label class="image-remove-check">
+            <input type="checkbox" name="product[remove_main_image]" value="true" />
+            Xoá ảnh chính hiện tại
+          </label>
+        </div>
+
+        <div
+          :if={Product.gallery_images(@product) != []}
+          class="form-field-wide image-upload-field"
+        >
+          <span class="filter-label">Ảnh gallery hiện tại</span>
+          <div class="admin-image-gallery">
+            <div :for={image <- Product.gallery_images(@product)} class="admin-image-gallery-item">
+              <img src={image.file_path} alt={"Ảnh gallery #{image.position}"} />
+              <label class="image-remove-check">
+                <input type="checkbox" name="product[remove_gallery_ids][]" value={image.id} />
+                Xoá ảnh này
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field-wide image-upload-field">
+          <label for="product_main_image" class="filter-label">Thay thế ảnh chính</label>
+          <input
+            id="product_main_image"
+            type="file"
+            name="product[main_image]"
+            accept="image/jpeg,image/png,image/webp"
+            class="filter-input"
+          />
+          <p class="form-hint">Chọn ảnh mới để thay thế ảnh chính hiện tại (tối đa 5MB).</p>
+        </div>
+
+        <div class="form-field-wide image-upload-field">
+          <label for="product_gallery_images" class="filter-label">
+            Thêm ảnh gallery (chọn nhiều ảnh)
+          </label>
+          <input
+            id="product_gallery_images"
+            type="file"
+            name="product[gallery_images][]"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            class="filter-input"
           />
         </div>
 
