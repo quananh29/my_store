@@ -29,6 +29,8 @@
       </span>
     </.link>
 
+    <div data-astryx-island="theme-toggle" class="theme-toggle-island"></div>
+
     <div :if={assigns[:current_user]} class="site-nav-auth">
       <.link
         :if={admin_user?(assigns[:current_user])}

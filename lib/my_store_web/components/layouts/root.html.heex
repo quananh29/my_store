@@ -4,6 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
+    <script>
+      (function () {
+        try {
+          var stored = window.localStorage.getItem("my_store_theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var mode =
+            stored === "dark" || stored === "light"
+              ? stored
+              : prefersDark
+                ? "dark"
+                : "light";
+          document.documentElement.setAttribute("data-theme", mode);
+          document.documentElement.setAttribute("data-astryx-theme", "neutral");
+        } catch (_error) {}
+      })();
+    </script>
     <.live_title default="MyStore">{assigns[:page_title]}</.live_title>
     <link rel="icon" href={~p"/favicon.ico"} type="image/x-icon" />
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
