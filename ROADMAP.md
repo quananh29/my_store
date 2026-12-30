@@ -60,9 +60,14 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Storefront hiển thị ảnh thật trên product card, trang chi tiết + gallery thumbnail đổi ảnh chính; fallback placeholder khi chưa có ảnh.
   - Xoá sản phẩm sẽ xoá luôn file ảnh đã lưu.
 
+- [x] **Ngày 9 — Quản lý kho**
+  - Bảng `stock_movements` (sản phẩm, đơn hàng, thay đổi số lượng, lý do, ghi chú) ghi nhận nhập/xuất/kiểm kê, bán hàng và hoàn kho khi huỷ đơn.
+  - `/admin/inventory`: thống kê tổng sản phẩm/tồn kho/sắp hết hàng/hết hàng, tìm kiếm theo tên/SKU, lọc mức tồn kho, lịch sử biến động gần đây.
+  - `/admin/inventory/:product_id`: điều chỉnh nhập kho, xuất kho (không vượt tồn hiện tại) hoặc kiểm kê; React island Astryx cho form điều chỉnh kèm fallback HEEx.
+  - Cảnh báo “Sắp hết hàng”/“Hết hàng” trên danh sách sản phẩm admin và trang kho; chặn đặt hàng vượt tồn kho.
+
 ## Kế hoạch tiếp theo
 
-- [ ] **Quản lý kho**: biến động tồn kho, nhập/xuất kho, cảnh báo tồn thấp.
 - [ ] **Vận chuyển**: sổ địa chỉ khách hàng, phương thức giao hàng, phí ship.
 - [ ] **Đánh giá sản phẩm**: khách đánh giá, xếp hạng sao.
 - [ ] **Mã giảm giá / khuyến mãi**: voucher, flash sale.

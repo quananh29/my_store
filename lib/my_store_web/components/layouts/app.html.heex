@@ -47,6 +47,13 @@
         Đơn hàng
       </.link>
       <.link
+        :if={admin_user?(assigns[:current_user])}
+        href={~p"/admin/inventory"}
+        class="nav-btn nav-btn-light"
+      >
+        Kho hàng
+      </.link>
+      <.link
         :if={!admin_user?(assigns[:current_user])}
         href={~p"/account/orders"}
         class="nav-btn nav-btn-light"

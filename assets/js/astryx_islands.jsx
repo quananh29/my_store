@@ -5,6 +5,8 @@ import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Badge } from "@astryxdesign/core/Badge";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { TextArea } from "@astryxdesign/core/TextArea";
 
 const THEME_STORAGE_KEY = "my_store_theme";
 const THEME_CHANGE_EVENT = "astryx-theme-change";
@@ -135,9 +137,99 @@ function ProductGallery({ productName, images = [], badges = [] }) {
   );
 }
 
+
+function StockAdjustmentForm({ action, csrfToken, initial = {}, errors = {} }) {
+  const [mode] = useAstryxMode();
+  const [reason, setReason] = useState(initial.reason || "import");
+  const [quantity, setQuantity] = useState(initial.quantity || "");
+  const [note, setNote] = useState(initial.note || "");
+
+  return (
+    <Theme theme={neutralTheme} mode={mode}>
+      <form action={action} method="post" className="astryx-stock-form">
+        <input type="hidden" name="_csrf_token" value={csrfToken || ""} />
+
+        <div className="astryx-stock-grid">
+          <div className="astryx-stock-field">
+            <label htmlFor="adjustment-reason" className="filter-label">
+              Loại điều chỉnh
+            </label>
+            <select
+              id="adjustment-reason"
+              name="adjustment[reason]"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              className="filter-select astryx-select"
+            >
+              <option value="import">Nhập kho</option>
+              <option value="export">Xuất kho</option>
+              <option value="correction">Điều chỉnh kiểm kê</option>
+            </select>
+            {errors.reason ? (
+              <p className="astryx-stock-error">{errors.reason.join(" ")}</p>
+            ) : null}
+          </div>
+
+          <div className="astryx-stock-field">
+            <TextInput
+              label="Số lượng"
+              htmlName="adjustment[quantity]"
+              type="text"
+              value={quantity}
+              onChange={setQuantity}
+              isRequired
+              placeholder="Ví dụ: 10"
+              width="100%"
+            />
+            {errors.quantity ? (
+              <p className="astryx-stock-error">{errors.quantity.join(" ")}</p>
+            ) : null}
+          </div>
+
+          <div className="astryx-stock-field astryx-stock-note-field">
+            <TextArea
+              label="Ghi chú"
+              htmlName="adjustment[note]"
+              rows={3}
+              value={note}
+              onChange={setNote}
+              placeholder="Ví dụ: Nhập lô hàng mới, kiểm kê cuối tháng..."
+              width="100%"
+            />
+            {errors.note ? (
+              <p className="astryx-stock-error">{errors.note.join(" ")}</p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="inventory-form-hint">
+          <p>
+            <strong>Nhập kho:</strong> cộng thêm số lượng vào tồn kho.
+          </p>
+          <p>
+            <strong>Xuất kho:</strong> trừ số lượng khỏi tồn kho (không vượt quá tồn hiện tại).
+          </p>
+          <p>
+            <strong>Điều chỉnh kiểm kê:</strong> đặt tồn kho bằng đúng số lượng thực tế sau kiểm
+            kê.
+          </p>
+        </div>
+
+        <div className="inventory-form-actions">
+          <a href="/admin/inventory" className="btn-secondary">
+            Huỷ
+          </a>
+          <Button type="submit" label="Áp dụng điều chỉnh" variant="primary" />
+        </div>
+      </form>
+    </Theme>
+  );
+}
+
 const islands = {
   "theme-toggle": ThemeToggle,
   "product-gallery": ProductGallery,
+  "stock-adjustment-form": StockAdjustmentForm,
 };
 
 function readProps(element) {

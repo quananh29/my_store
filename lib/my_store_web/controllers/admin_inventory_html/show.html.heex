@@ -1,0 +1,149 @@
+<div class="crud-container inventory-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Điều chỉnh tồn kho</h1>
+      <p class="crud-subtitle">
+        {@product.product_name} · SKU: {@product.sku}
+      </p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/admin/inventory"} class="btn-secondary">← Quản lý kho</.link>
+      <.link href={~p"/admin/products/#{@product.id}"} class="btn-secondary">Xem sản phẩm</.link>
+    </div>
+  </div>
+
+  <div class="inventory-adjust-layout">
+    <div class="inventory-adjust-main">
+      <section class="inventory-product-card">
+        <div>
+          <span class="order-label">Sản phẩm</span>
+          <h2>{@product.product_name}</h2>
+          <p class="product-sku-note">SKU: {@product.sku}</p>
+        </div>
+        <div class="inventory-current-stock">
+          <span class="order-label">Tồn kho hiện tại</span>
+          <strong class={[
+            "inventory-stock-value",
+            Inventory.low_stock?(@product.stock_quantity) && "stock-number-low",
+            Inventory.out_of_stock?(@product.stock_quantity) && "stock-number-out"
+          ]}>
+            {@product.stock_quantity}
+          </strong>
+          <span
+            :if={Inventory.low_stock?(@product.stock_quantity)}
+            class="badge badge-amber"
+          >
+            Sắp hết hàng
+          </span>
+          <span
+            :if={Inventory.out_of_stock?(@product.stock_quantity)}
+            class="badge badge-red"
+          >
+            Hết hàng
+          </span>
+        </div>
+      </section>
+
+      <section class="form-card inventory-form-card">
+        <h2 class="checkout-section-title">Tạo phiếu điều chỉnh</h2>
+
+        <div
+          data-astryx-island="stock-adjustment-form"
+          data-props={adjustment_form_props(@product, @form)}
+        >
+          <.form
+            for={@form}
+            action={~p"/admin/inventory/#{@product.id}/adjust"}
+            method="post"
+            class="inventory-adjust-form"
+          >
+            <div class="form-grid">
+              <.input
+                field={@form[:reason]}
+                type="select"
+                label="Loại điều chỉnh"
+                options={[
+                  {"Nhập kho", "import"},
+                  {"Xuất kho", "export"},
+                  {"Điều chỉnh kiểm kê", "correction"}
+                ]}
+              />
+
+              <.input
+                field={@form[:quantity]}
+                type="number"
+                min="0"
+                label="Số lượng"
+                required
+                placeholder="Ví dụ: 10"
+              />
+
+              <div class="form-field-wide">
+                <.input
+                  field={@form[:note]}
+                  type="textarea"
+                  label="Ghi chú"
+                  rows="3"
+                  placeholder="Ví dụ: Nhập lô hàng mới, kiểm kê cuối tháng..."
+                />
+              </div>
+            </div>
+
+            <div class="inventory-form-hint">
+              <p>
+                <strong>Nhập kho:</strong> cộng thêm số lượng vào tồn kho.
+              </p>
+              <p>
+                <strong>Xuất kho:</strong>
+                trừ số lượng khỏi tồn kho (không vượt quá tồn hiện tại).
+              </p>
+              <p>
+                <strong>Điều chỉnh kiểm kê:</strong>
+                đặt tồn kho bằng đúng số lượng thực tế sau kiểm kê.
+              </p>
+            </div>
+
+            <div class="inventory-form-actions">
+              <.link href={~p"/admin/inventory"} class="btn-secondary">Huỷ</.link>
+              <button type="submit" class="btn-primary">Áp dụng điều chỉnh</button>
+            </div>
+          </.form>
+        </div>
+      </section>
+    </div>
+
+    <aside class="inventory-adjust-side">
+      <section class="inventory-history-card">
+        <h2>Lịch sử biến động của sản phẩm</h2>
+
+        <div :if={@movements == []} class="empty-state inventory-history-empty">
+          <p class="empty-title">Chưa có biến động</p>
+          <p class="empty-text">Các lần nhập/xuất/kiểm kê sẽ hiển thị tại đây.</p>
+        </div>
+
+        <div :if={@movements != []} class="inventory-movement-list">
+          <div :for={movement <- @movements} class="inventory-movement-item">
+            <div class="inventory-movement-head">
+              <span class="inventory-movement-reason">
+                {StockMovement.reason_label(movement.reason)}
+              </span>
+              <span class={["movement-delta", movement_class(movement.quantity_change)]}>
+                {format_delta(movement.quantity_change)}
+              </span>
+            </div>
+            <div class="inventory-movement-meta">
+              <span>{datetime(movement.inserted_at)}</span>
+              <span :if={movement.note}>· {movement.note}</span>
+              <span :if={movement.order_id}>
+                ·
+                <.link href={~p"/admin/orders/#{movement.order_id}"} class="order-code-link">
+                  {if movement.order, do: movement.order.order_code, else: "##{movement.order_id}"}
+                </.link>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

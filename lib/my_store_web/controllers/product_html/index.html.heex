@@ -7,6 +7,7 @@
     <div class="crud-actions">
       <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
       <.link href={~p"/admin/orders"} class="btn-secondary">Đơn hàng</.link>
+      <.link href={~p"/admin/inventory"} class="btn-secondary">Kho hàng</.link>
       <.link href={~p"/admin/products/new"} class="btn-primary">+ Thêm sản phẩm</.link>
     </div>
   </div>
@@ -55,6 +56,18 @@
               {stock_status_label(product.stock_status)}
             </span>
             <div class="stock-qty-note">SL: {product.stock_quantity}</div>
+            <span
+              :if={Inventory.low_stock?(product.stock_quantity)}
+              class="badge badge-amber low-stock-badge"
+            >
+              Sắp hết hàng
+            </span>
+            <span
+              :if={Inventory.out_of_stock?(product.stock_quantity)}
+              class="badge badge-red low-stock-badge"
+            >
+              Hết hàng
+            </span>
           </td>
           <td>{new_status_label(product.new_status)}</td>
           <td>{if product.installment, do: "Có", else: "Không"}</td>
