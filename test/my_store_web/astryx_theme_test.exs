@@ -30,6 +30,23 @@ defmodule MyStoreWeb.AstryxThemeTest do
     assert File.exists?("assets/vendor/astryx/LICENSE.txt")
   end
 
+  test "footer keeps a dark background with white text in both themes" do
+    app_css = File.read!("assets/css/app.css")
+
+    assert app_css =~ """
+           .footer-dark {
+             background-color: #0a1317;
+             color: #ffffff;
+           }
+
+           .footer-dark h3,
+           .footer-dark .footer-about-text,
+           .footer-dark .footer-social > a {
+             color: #ffffff;
+           }
+           """
+  end
+
   test "Figtree font files are served statically", %{conn: conn} do
     conn = get(conn, "/fonts/astryx/figtree-latin-400-normal.woff2")
 
