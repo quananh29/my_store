@@ -14,10 +14,11 @@
 - **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu quyền **admin**): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `sku`, `description`, `warranty_months`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`); SKU duy nhất, chuẩn hoá uppercase; tìm kiếm catalog theo tên hoặc SKU.
 - **Chi tiết sản phẩm nâng cao**: hiển thị SKU, thời hạn bảo hành và mô tả chi tiết sản phẩm; API JSON trả thêm `sku`, `description`, `warranty_months`.
+- **Quản lý kho (Admin)** (`/admin/inventory`, yêu cầu quyền **admin**): theo dõi tồn kho, thống kê tổng sản phẩm/tổng tồn/sắp hết hàng/hết hàng, tìm kiếm theo tên/SKU, lọc mức tồn kho; điều chỉnh nhập kho/xuất kho/kiểm kê kèm ghi chú; lịch sử biến động tồn kho (`stock_movements`) ghi nhận cả khi đặt hàng và huỷ đơn; cảnh báo sắp hết hàng trên trang sản phẩm và kho.
 - **Ảnh sản phẩm & gallery**: admin upload/thay thế/xoá ảnh chính và ảnh gallery (JPG/PNG/WEBP, tối đa 5MB); lưu local tại `priv/static/uploads/products` (có thể đặt `UPLOAD_DIR`); product card/trang chi tiết hiển thị ảnh thật kèm gallery thumbnail, fallback placeholder khi chưa có ảnh.
 - **Giao diện Astryx (Meta) + React 19 islands**:
   - Dùng chính thức token/CSS/font của `@astryxdesign/theme-neutral` (Astryx Beta, MIT), Figtree font, palette neutral, radius/shadow/typography tokens.
-  - **React islands thật** dùng `@astryxdesign/core` (`Button`, `Card`, `Badge`): chuyển **Light/Dark mode** trên header (lưu localStorage, theo `prefers-color-scheme`) và gallery sản phẩm ở trang chi tiết.
+  - **React islands thật** dùng `@astryxdesign/core` (`Button`, `Card`, `Badge`, `TextInput`, `TextArea`): chuyển **Light/Dark mode** trên header (lưu localStorage, theo `prefers-color-scheme`), gallery sản phẩm ở trang chi tiết và form điều chỉnh tồn kho.
   - Hỗ trợ **dark mode toàn giao diện** bằng token Astryx `light-dark()` + override tương thích; bootstrap theme trong `<head>` tránh nháy giao diện.
   - Chi tiết nghiên cứu & tích hợp: [docs/ASTRYX_THEME.md](docs/ASTRYX_THEME.md).
 - **Xác thực & phân quyền**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản; vai trò `admin` / `customer` (mặc định `customer`, không tự nâng quyền từ form).
@@ -87,6 +88,9 @@ lib/my_store/
   orders/order.ex          # Schema + changeset Order (khách hàng, trạng thái, tổng tiền)
   orders/order_item.ex     # Schema OrderItem (snapshot sản phẩm)
   storage.ex               # Validate/lưu/xoá ảnh upload local (JPG/PNG/WEBP, max 5MB)
+  inventory.ex             # Context kho: điều chỉnh tồn kho, lịch sử biến động, thống kê/cảnh báo tồn thấp
+  inventory/stock_movement.ex # Schema StockMovement (sản phẩm, đơn hàng, thay đổi, lý do, ghi chú)
+  inventory/stock_adjustment.ex # Embedded schema validate form điều chỉnh kho
   catalog.ex               # Context sản phẩm: CRUD, tìm kiếm/lọc/sắp xếp/phân trang
   catalog/product.ex       # Schema + changeset Product (ảnh chính/gallery helpers)
   catalog/product_image.ex # Schema ProductImage (file_path, position)
