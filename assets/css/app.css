@@ -3968,3 +3968,56 @@ html[data-theme="dark"] .hover\:bg-zinc-50:hover {
     text-align: center;
   }
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Astryx React stock adjustment form island                           */
+/* ------------------------------------------------------------------ */
+.astryx-stock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.astryx-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.astryx-stock-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.astryx-stock-note-field {
+  grid-column: 1 / -1;
+}
+
+.astryx-select {
+  height: 34px;
+  padding: 6px 10px;
+}
+
+.astryx-stock-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-red);
+}
+
+.astryx-stock-form .inventory-form-hint {
+  margin-top: 0;
+}
+
+.astryx-stock-form .inventory-form-actions {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .astryx-stock-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -47,62 +47,68 @@
       <section class="form-card inventory-form-card">
         <h2 class="checkout-section-title">Tạo phiếu điều chỉnh</h2>
 
-        <.form
-          for={@form}
-          action={~p"/admin/inventory/#{@product.id}/adjust"}
-          method="post"
-          class="inventory-adjust-form"
+        <div
+          data-astryx-island="stock-adjustment-form"
+          data-props={adjustment_form_props(@product, @form)}
         >
-          <div class="form-grid">
-            <.input
-              field={@form[:reason]}
-              type="select"
-              label="Loại điều chỉnh"
-              options={[
-                {"Nhập kho", "import"},
-                {"Xuất kho", "export"},
-                {"Điều chỉnh kiểm kê", "correction"}
-              ]}
-            />
-
-            <.input
-              field={@form[:quantity]}
-              type="number"
-              min="0"
-              label="Số lượng"
-              required
-              placeholder="Ví dụ: 10"
-            />
-
-            <div class="form-field-wide">
+          <.form
+            for={@form}
+            action={~p"/admin/inventory/#{@product.id}/adjust"}
+            method="post"
+            class="inventory-adjust-form"
+          >
+            <div class="form-grid">
               <.input
-                field={@form[:note]}
-                type="textarea"
-                label="Ghi chú"
-                rows="3"
-                placeholder="Ví dụ: Nhập lô hàng mới, kiểm kê cuối tháng..."
+                field={@form[:reason]}
+                type="select"
+                label="Loại điều chỉnh"
+                options={[
+                  {"Nhập kho", "import"},
+                  {"Xuất kho", "export"},
+                  {"Điều chỉnh kiểm kê", "correction"}
+                ]}
               />
+
+              <.input
+                field={@form[:quantity]}
+                type="number"
+                min="0"
+                label="Số lượng"
+                required
+                placeholder="Ví dụ: 10"
+              />
+
+              <div class="form-field-wide">
+                <.input
+                  field={@form[:note]}
+                  type="textarea"
+                  label="Ghi chú"
+                  rows="3"
+                  placeholder="Ví dụ: Nhập lô hàng mới, kiểm kê cuối tháng..."
+                />
+              </div>
             </div>
-          </div>
 
-          <div class="inventory-form-hint">
-            <p>
-              <strong>Nhập kho:</strong> cộng thêm số lượng vào tồn kho.
-            </p>
-            <p>
-              <strong>Xuất kho:</strong> trừ số lượng khỏi tồn kho (không vượt quá tồn hiện tại).
-            </p>
-            <p>
-              <strong>Điều chỉnh kiểm kê:</strong>
-              đặt tồn kho bằng đúng số lượng thực tế sau kiểm kê.
-            </p>
-          </div>
+            <div class="inventory-form-hint">
+              <p>
+                <strong>Nhập kho:</strong> cộng thêm số lượng vào tồn kho.
+              </p>
+              <p>
+                <strong>Xuất kho:</strong>
+                trừ số lượng khỏi tồn kho (không vượt quá tồn hiện tại).
+              </p>
+              <p>
+                <strong>Điều chỉnh kiểm kê:</strong>
+                đặt tồn kho bằng đúng số lượng thực tế sau kiểm kê.
+              </p>
+            </div>
 
-          <div class="inventory-form-actions">
-            <.link href={~p"/admin/inventory"} class="btn-secondary">Huỷ</.link>
-            <button type="submit" class="btn-primary">Áp dụng điều chỉnh</button>
-          </div>
-        </.form>
+            <div class="inventory-form-actions">
+              <.link href={~p"/admin/inventory"} class="btn-secondary">Huỷ</.link>
+              <button type="submit" class="btn-primary">Áp dụng điều chỉnh</button>
+            </div>
+          </.form>
+        </div>
       </section>
     </div>
 
