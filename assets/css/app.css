@@ -1,5 +1,7 @@
-@import "../vendor/astryx/theme-neutral/theme.css";
 @import "./astryx_fonts.css";
+@import "../vendor/astryx/core/reset.css";
+@import "../vendor/astryx/core/astryx.css";
+@import "../vendor/astryx/theme-neutral/theme.css";
 
 @import "tailwindcss/base";
 @import "tailwindcss/components";
@@ -270,7 +272,7 @@
   border: 1px solid var(--color-border);
   border-radius: 12px;
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--color-text-primary);
   text-decoration: none;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
@@ -320,14 +322,14 @@
   font-weight: 700;
   font-size: 16px;
   text-transform: capitalize;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--color-text-primary);
   margin: 0 0 10px;
 }
 
 .list-categories .b-item-cat .link-cat {
   margin: 0;
   font-size: 13px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
 }
 
 .list-products {
@@ -430,7 +432,7 @@
 
 .list-products .tmpl-item-product .product-name {
   font-size: 14px;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--color-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 22px;
@@ -453,10 +455,10 @@
   padding: 6px 8px;
   line-height: normal;
   background: var(--color-background-surface);
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--color-text-primary);
 }
 
 .list-products .tmpl-item-product .list-type .a-same.active {
@@ -473,12 +475,12 @@
 }
 
 .list-products .tmpl-item-product .product-tech span {
-  border: 1px solid rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--color-border);
   box-sizing: border-box;
   border-radius: 8px;
   padding: 3px 6px;
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.87);
+  color: var(--color-text-primary);
   text-align: center;
   width: calc(33.3333% - 4px);
   overflow: hidden;
@@ -498,7 +500,7 @@
 .list-products .tmpl-item-product .product-price .price {
   font-weight: 600;
   font-size: 16px;
-  color: rgba(176, 0, 32, 0.87);
+  color: var(--color-text-error);
 }
 
 .list-products .tmpl-item-product .product-price .price-old {
@@ -520,7 +522,7 @@
   background: var(--color-background-muted);
   border-radius: 8px;
   font-size: 11px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-secondary);
 }
 
 .list-products .tmpl-item-product .product-rate {
@@ -3578,5 +3580,179 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 900px) {
   .header-search input {
     background: var(--color-background-surface);
+  }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Astryx React islands + dark mode compatibility                      */
+/* ------------------------------------------------------------------ */
+.theme-toggle-island {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: var(--color-background-surface);
+}
+
+html[data-theme="dark"] .bg-zinc-50,
+html[data-theme="dark"] .bg-zinc-50\/90,
+html[data-theme="dark"] .bg-zinc-100 {
+  background-color: var(--color-background-muted);
+}
+
+html[data-theme="dark"] .bg-zinc-900 {
+  background-color: var(--color-accent);
+}
+
+html[data-theme="dark"] .bg-zinc-700 {
+  background-color: var(--color-text-secondary);
+}
+
+html[data-theme="dark"] .text-zinc-900,
+html[data-theme="dark"] .text-zinc-800,
+html[data-theme="dark"] .text-zinc-700,
+html[data-theme="dark"] .text-zinc-600,
+html[data-theme="dark"] .text-zinc-500 {
+  color: var(--color-text-primary);
+}
+
+html[data-theme="dark"] .border-zinc-200,
+html[data-theme="dark"] .border-zinc-300,
+html[data-theme="dark"] .border-zinc-400,
+html[data-theme="dark"] .border-gray-300,
+html[data-theme="dark"] .divide-zinc-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--color-border-emphasized);
+}
+
+html[data-theme="dark"] .border-rose-400 {
+  border-color: var(--color-border-red);
+}
+
+html[data-theme="dark"] .bg-emerald-50 {
+  background-color: var(--color-background-green);
+}
+
+html[data-theme="dark"] .text-emerald-800,
+html[data-theme="dark"] .text-emerald-700 {
+  color: var(--color-text-green);
+}
+
+html[data-theme="dark"] .bg-rose-50 {
+  background-color: var(--color-background-red);
+}
+
+html[data-theme="dark"] .text-rose-900,
+html[data-theme="dark"] .text-rose-600 {
+  color: var(--color-text-red);
+}
+
+html[data-theme="dark"] .hover\:bg-zinc-700:hover {
+  background-color: var(--color-text-secondary);
+}
+
+html[data-theme="dark"] .hover\:text-zinc-700:hover {
+  color: var(--color-text-primary);
+}
+
+html[data-theme="dark"] .hover\:bg-zinc-50:hover {
+  background-color: var(--color-background-muted);
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Astryx React product gallery island                                 */
+/* ------------------------------------------------------------------ */
+.astryx-gallery-island {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.astryx-gallery-card {
+  position: relative;
+  padding: 12px !important;
+  border-radius: var(--radius-container) !important;
+  background-color: var(--color-background-surface) !important;
+}
+
+.astryx-gallery-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  padding: 12px;
+  border-radius: var(--radius-element);
+  background-color: var(--color-background-muted);
+  overflow: hidden;
+}
+
+.astryx-gallery-main-image {
+  width: 100%;
+  height: 360px;
+  max-height: 420px;
+  object-fit: contain;
+  display: block;
+  border-radius: var(--radius-element);
+}
+
+.astryx-gallery-badges {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.astryx-gallery-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.astryx-gallery-thumb {
+  width: 72px !important;
+  height: 72px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  border: 2px solid var(--color-border) !important;
+  background-color: var(--color-background-surface) !important;
+}
+
+.astryx-gallery-thumb.is-active {
+  border-color: var(--color-accent) !important;
+}
+
+.astryx-gallery-thumb-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .astryx-gallery-main {
+    min-height: 220px;
+  }
+
+  .astryx-gallery-main-image {
+    height: 260px;
+  }
+
+  .astryx-gallery-thumb {
+    width: 56px !important;
+    height: 56px !important;
   }
 }

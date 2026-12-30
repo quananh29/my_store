@@ -15,7 +15,11 @@
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `sku`, `description`, `warranty_months`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`); SKU duy nhất, chuẩn hoá uppercase; tìm kiếm catalog theo tên hoặc SKU.
 - **Chi tiết sản phẩm nâng cao**: hiển thị SKU, thời hạn bảo hành và mô tả chi tiết sản phẩm; API JSON trả thêm `sku`, `description`, `warranty_months`.
 - **Ảnh sản phẩm & gallery**: admin upload/thay thế/xoá ảnh chính và ảnh gallery (JPG/PNG/WEBP, tối đa 5MB); lưu local tại `priv/static/uploads/products` (có thể đặt `UPLOAD_DIR`); product card/trang chi tiết hiển thị ảnh thật kèm gallery thumbnail, fallback placeholder khi chưa có ảnh.
-- **Giao diện Astryx (Meta)**: dùng chính thức token/CSS/font của `@astryxdesign/theme-neutral` (Astryx Beta, MIT) — Figtree font, palette neutral, radius/shadow/typography tokens; root layout bật `data-astryx-theme="neutral" data-theme="light"`. Chi tiết nghiên cứu & tích hợp: [docs/ASTRYX_THEME.md](docs/ASTRYX_THEME.md).
+- **Giao diện Astryx (Meta) + React 19 islands**:
+  - Dùng chính thức token/CSS/font của `@astryxdesign/theme-neutral` (Astryx Beta, MIT), Figtree font, palette neutral, radius/shadow/typography tokens.
+  - **React islands thật** dùng `@astryxdesign/core` (`Button`, `Card`, `Badge`): chuyển **Light/Dark mode** trên header (lưu localStorage, theo `prefers-color-scheme`) và gallery sản phẩm ở trang chi tiết.
+  - Hỗ trợ **dark mode toàn giao diện** bằng token Astryx `light-dark()` + override tương thích; bootstrap theme trong `<head>` tránh nháy giao diện.
+  - Chi tiết nghiên cứu & tích hợp: [docs/ASTRYX_THEME.md](docs/ASTRYX_THEME.md).
 - **Xác thực & phân quyền**: đăng ký, đăng nhập, đăng xuất, cài đặt tài khoản (đổi thông tin/mật khẩu), xoá tài khoản; vai trò `admin` / `customer` (mặc định `customer`, không tự nâng quyền từ form).
 - **Lịch sử đơn hàng khách hàng** (`/account/orders`, `/account/orders/:order_code`): khách đã đăng nhập xem danh sách đơn của mình, trạng thái, tổng tiền, chi tiết sản phẩm/thông tin nhận hàng; 404 thân thiện khi xem đơn không thuộc tài khoản.
 - **JSON API + JWT**:
@@ -28,6 +32,7 @@ Xem lộ trình phát triển tại [ROADMAP.md](ROADMAP.md).
 
 - Elixir `1.16+`, Erlang/OTP `27` (hoặc OTP tương thích)
 - PostgreSQL `14+`
+- Node.js + npm (cho React/Astryx packages trong `assets/`; `mix setup` tự chạy `npm install`)
 
 ## Cài đặt & chạy
 

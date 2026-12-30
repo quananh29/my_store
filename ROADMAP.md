@@ -44,6 +44,11 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Trang chi tiết sản phẩm hiển thị SKU, bảo hành và mô tả; tìm kiếm catalog hỗ trợ cả SKU.
   - Seeds cập nhật SKU/mô tả/bảo hành thực tế cho 12 sản phẩm.
 
+- [x] **Giao diện — Astryx React islands + Light/Dark mode**
+  - Tích hợp React 19 + `@astryxdesign/core` + `@stylexjs/stylex` bằng esbuild, npm install trong `mix assets.setup`, Docker có Node.js/npm.
+  - React island `theme-toggle` (Astryx `Button`) chuyển light/dark, lưu localStorage, fallback theo `prefers-color-scheme`, bootstrap trước khi render để tránh flash.
+  - React island `product-gallery` (Astryx `Card`, `Badge`, `Button`) thay gallery ảnh sản phẩm, có fallback server-rendered.
+  - Dark mode override cho các utility Tailwind trong core components và toàn bộ surface dùng token Astryx.
 - [x] **Giao diện — Astryx Neutral Theme (Meta)**
   - Nghiên cứu Astryx (React 19 + StyleX, Beta, MIT) và tích hợp `@astryxdesign/theme-neutral` CSS tokens + font Figtree vào Phoenix HEEx.
   - Chuyển toàn bộ màu sắc, typography, radius, shadow, button/card/form/table/badge sang token Astryx neutral.

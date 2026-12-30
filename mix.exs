@@ -70,7 +70,11 @@ defmodule MyStore.MixProject do
       "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
+      "assets.setup": [
+        "tailwind.install --if-missing",
+        "esbuild.install --if-missing",
+        "cmd --cd assets npm install --no-audit --no-fund"
+      ],
       "assets.build": ["tailwind my_store", "esbuild my_store"],
       "assets.deploy": [
         "tailwind my_store --minify",

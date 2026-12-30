@@ -10,6 +10,8 @@ RUN apt-get update -qq && \
       git \
       curl \
       ca-certificates \
+      nodejs \
+      npm \
       postgresql-client && \
     rm -rf /var/lib/apt/lists/*
 

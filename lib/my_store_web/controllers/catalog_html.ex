@@ -13,4 +13,37 @@ defmodule MyStoreWeb.CatalogHTML do
     last_page = min(current_page + 2, total_pages)
     Enum.to_list(first_page..last_page)
   end
+
+  def gallery_island?(product) do
+    Product.primary_image(product) != nil or Product.gallery_images(product) != []
+  end
+
+  def gallery_island_json(product) do
+    primary = Product.primary_image(product)
+    gallery = Product.gallery_images(product)
+
+    images =
+      [primary | gallery]
+      |> Enum.reject(&is_nil/1)
+      |> Enum.map(fn image ->
+        %{
+          src: image.file_path,
+          alt: "#{product.product_name} - ảnh #{image.position + 1}"
+        }
+      end)
+
+    new_badge =
+      if product.new_status == 1, do: [%{label: "Hàng mới", variant: "blue"}], else: []
+
+    discount = discount_percent(product.price, product.old_price)
+
+    discount_badge =
+      if discount, do: [%{label: "-#{discount}%", variant: "red"}], else: []
+
+    Jason.encode!(%{
+      productName: product.product_name,
+      images: images,
+      badges: new_badge ++ discount_badge
+    })
+  end
 end
