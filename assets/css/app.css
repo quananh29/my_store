@@ -1,5 +1,7 @@
-@import "../vendor/astryx/theme-neutral/theme.css";
 @import "./astryx_fonts.css";
+@import "../vendor/astryx/core/reset.css";
+@import "../vendor/astryx/core/astryx.css";
+@import "../vendor/astryx/theme-neutral/theme.css";
 
 @import "tailwindcss/base";
 @import "tailwindcss/components";
