@@ -9,6 +9,7 @@ defmodule MyStore.Orders do
   alias MyStore.Repo
   alias MyStore.Cart
   alias MyStore.Catalog.Product
+  alias MyStore.Inventory.StockMovement
   alias MyStore.Orders.{Order, OrderItem}
 
   @orders_per_page 10
@@ -192,7 +193,7 @@ defmodule MyStore.Orders do
 
               true ->
                 if new_status == "cancelled" do
-                  restore_order_stock(current.id)
+                  restore_order_stock(current)
                 end
 
                 case current
@@ -211,18 +212,42 @@ defmodule MyStore.Orders do
     end
   end
 
-  defp restore_order_stock(order_id) do
-    order_id
-    |> order_items_for_stock_restore()
-    |> Enum.each(fn item ->
-      Repo.update_all(
-        from(p in Product,
-          where: p.id == ^item.product_id,
-          update: [set: [stock_quantity: p.stock_quantity + ^item.quantity]]
-        ),
-        []
-      )
-    end)
+  defp restore_order_stock(%Order{} = order) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    movements =
+      order.id
+      |> order_items_for_stock_restore()
+      |> Enum.flat_map(fn item ->
+        {updated, _rows} =
+          Repo.update_all(
+            from(p in Product,
+              where: p.id == ^item.product_id,
+              update: [set: [stock_quantity: p.stock_quantity + ^item.quantity]]
+            ),
+            []
+          )
+
+        if updated == 1 do
+          [
+            %{
+              product_id: item.product_id,
+              order_id: order.id,
+              quantity_change: item.quantity,
+              reason: "order_cancelled",
+              note: "Huỷ đơn hàng #{order.order_code}",
+              inserted_at: now,
+              updated_at: now
+            }
+          ]
+        else
+          []
+        end
+      end)
+
+    if movements != [] do
+      Repo.insert_all(StockMovement, movements)
+    end
 
     :ok
   end
@@ -274,8 +299,8 @@ defmodule MyStore.Orders do
           }
         end)
       end)
-      |> Ecto.Multi.run(:decrement_stock, fn repo, %{cart_items: items} ->
-        decrement_stock(repo, items)
+      |> Ecto.Multi.run(:decrement_stock, fn repo, %{cart_items: items, order: order} ->
+        decrement_stock(repo, items, order)
       end)
       |> Repo.transaction()
 
@@ -347,24 +372,44 @@ defmodule MyStore.Orders do
     end
   end
 
-  defp decrement_stock(repo, items) do
-    items
-    |> Enum.reduce_while({:ok, :decremented}, fn item, {:ok, _acc} ->
-      {updated, _rows} =
-        repo.update_all(
-          from(p in Product,
-            where: p.id == ^item.product.id and p.stock_quantity >= ^item.quantity,
-            update: [set: [stock_quantity: p.stock_quantity - ^item.quantity]]
-          ),
-          []
-        )
+  defp decrement_stock(repo, items, %Order{} = order) do
+    result =
+      Enum.reduce_while(items, {:ok, :decremented}, fn item, {:ok, _acc} ->
+        {updated, _rows} =
+          repo.update_all(
+            from(p in Product,
+              where: p.id == ^item.product.id and p.stock_quantity >= ^item.quantity,
+              update: [set: [stock_quantity: p.stock_quantity - ^item.quantity]]
+            ),
+            []
+          )
 
-      if updated == 1 do
-        {:cont, {:ok, :decremented}}
-      else
-        {:halt, {:error, {:invalid_cart, {:insufficient_stock, item.product.product_name, 0}}}}
-      end
-    end)
+        if updated == 1 do
+          {:cont, {:ok, :decremented}}
+        else
+          {:halt, {:error, {:invalid_cart, {:insufficient_stock, item.product.product_name, 0}}}}
+        end
+      end)
+
+    with {:ok, :decremented} <- result do
+      now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+      movements =
+        Enum.map(items, fn item ->
+          %{
+            product_id: item.product.id,
+            order_id: order.id,
+            quantity_change: -item.quantity,
+            reason: "order_placed",
+            note: "Đơn hàng #{order.order_code}",
+            inserted_at: now,
+            updated_at: now
+          }
+        end)
+
+      repo.insert_all(StockMovement, movements)
+      {:ok, :decremented}
+    end
   end
 
   defp calculate_subtotal(items) do
