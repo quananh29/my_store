@@ -24,6 +24,7 @@ defmodule MyStore.DataCase do
       import Ecto.Changeset
       import Ecto.Query
       import MyStore.AccountsFixtures
+      import MyStore.AddressFixtures
       import MyStore.CatalogFixtures
       import MyStore.UploadFixtures
       import MyStore.DataCase
