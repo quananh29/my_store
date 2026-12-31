@@ -71,6 +71,13 @@ defmodule MyStoreWeb.Router do
 
     get "/orders", AccountOrderController, :index
     get "/orders/:order_code", AccountOrderController, :show
+    get "/addresses", AccountAddressController, :index
+    get "/addresses/new", AccountAddressController, :new
+    post "/addresses", AccountAddressController, :create
+    get "/addresses/:id/edit", AccountAddressController, :edit
+    put "/addresses/:id", AccountAddressController, :update
+    delete "/addresses/:id", AccountAddressController, :delete
+    post "/addresses/:id/default", AccountAddressController, :default
   end
 
   scope "/api", MyStoreWeb.Api, as: :api do

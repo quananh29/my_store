@@ -1,0 +1,61 @@
+<div class="crud-container account-addresses-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Thêm địa chỉ</h1>
+      <p class="crud-subtitle">Lưu thông tin người nhận và địa chỉ giao hàng.</p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/account/addresses"} class="btn-secondary">← Sổ địa chỉ</.link>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <.simple_form for={@form} action={~p"/account/addresses"} method="post">
+      <:actions>
+        <.link href={~p"/account/addresses"} class="btn-secondary">Huỷ</.link>
+        <.button type="submit" class="btn-primary">Lưu địa chỉ</.button>
+      </:actions>
+
+      <div class="form-grid">
+        <.input
+          field={@form[:recipient_name]}
+          type="text"
+          label="Họ và tên người nhận"
+          required
+          placeholder="Nguyễn Văn A"
+        />
+
+        <.input
+          field={@form[:phone]}
+          type="tel"
+          label="Số điện thoại"
+          required
+          placeholder="0901234567"
+        />
+
+        <div class="form-field-wide">
+          <.input
+            field={@form[:address]}
+            type="textarea"
+            label="Địa chỉ giao hàng"
+            required
+            rows="3"
+            placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
+          />
+        </div>
+
+        <div class="form-field-wide checkbox-field">
+          <.input
+            field={@form[:is_default]}
+            type="checkbox"
+            label="Đặt làm địa chỉ mặc định"
+          />
+        </div>
+
+        <p class="form-field-wide form-section-note">
+          Địa chỉ đầu tiên sẽ tự động được đặt làm mặc định.
+        </p>
+      </div>
+    </.simple_form>
+  </div>
+</div>

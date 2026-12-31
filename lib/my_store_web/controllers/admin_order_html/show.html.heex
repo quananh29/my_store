@@ -122,6 +122,10 @@
             <dt>Địa chỉ giao hàng</dt>
             <dd>{@order.shipping_address}</dd>
           </div>
+          <div>
+            <dt>Phương thức giao hàng</dt>
+            <dd>{shipping_method_label(@order.shipping_method)}</dd>
+          </div>
           <div :if={@order.note not in [nil, ""]}>
             <dt>Ghi chú</dt>
             <dd>{@order.note}</dd>

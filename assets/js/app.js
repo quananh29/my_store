@@ -57,3 +57,28 @@ document.addEventListener("click", (event) => {
     .querySelectorAll(".detail-gallery-thumb")
     .forEach((element) => element.classList.toggle("active", element === thumb))
 })
+
+// Checkout: update shipping fee and order total when delivery method changes.
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector('[data-checkout-form="true"]')
+  if (!form) return
+
+  const select = form.querySelector('select[name="order[shipping_method]"]')
+  const feeElement = document.querySelector("[data-checkout-shipping-fee]")
+  const totalElement = document.querySelector("[data-checkout-total]")
+  if (!select || !feeElement || !totalElement) return
+
+  const fees = JSON.parse(form.dataset.deliveryFees || "{}")
+  const subtotal = Number(form.dataset.subtotal || 0)
+  const formatVnd = (value) =>
+    new Intl.NumberFormat("vi-VN").format(Math.round(value)) + "₫"
+
+  const updateSummary = () => {
+    const fee = Number(fees[select.value] || 0)
+    feeElement.textContent = fee === 0 ? "Miễn phí" : formatVnd(fee)
+    totalElement.textContent = formatVnd(subtotal + fee)
+  }
+
+  select.addEventListener("change", updateSummary)
+  updateSummary()
+})

@@ -22,6 +22,7 @@ defmodule MyStore.Orders.Order do
     field :shipping_address, :string
     field :note, :string
     field :payment_method, :string, default: "cod"
+    field :shipping_method, :string, default: "standard"
     field :subtotal, :decimal, default: 0
     field :shipping_fee, :decimal, default: 0
     field :total, :decimal, default: 0
@@ -72,6 +73,13 @@ defmodule MyStore.Orders.Order do
   def payment_method_label("cod"), do: "Thanh toán khi nhận hàng (COD)"
   def payment_method_label(method), do: method
 
+  def shipping_method_label(method) do
+    case MyStore.Orders.Delivery.get(method) do
+      nil -> to_string(method)
+      delivery_method -> delivery_method.label
+    end
+  end
+
   @doc """
   Validates customer/shipping details for checkout.
 
@@ -86,11 +94,19 @@ defmodule MyStore.Orders.Order do
       :customer_phone,
       :shipping_address,
       :note,
-      :payment_method
+      :payment_method,
+      :shipping_method
     ])
     |> put_user_id(Keyword.get(opts, :user_id))
     |> validate_required(
-      [:customer_name, :customer_email, :customer_phone, :shipping_address, :payment_method],
+      [
+        :customer_name,
+        :customer_email,
+        :customer_phone,
+        :shipping_address,
+        :payment_method,
+        :shipping_method
+      ],
       message: "không được để trống"
     )
     |> update_change(:customer_email, &normalize_email/1)
@@ -106,8 +122,10 @@ defmodule MyStore.Orders.Order do
     |> validate_length(:shipping_address, max: 300, message: "quá dài")
     |> validate_length(:note, max: 1000, message: "quá dài")
     |> validate_inclusion(:payment_method, @payment_methods, message: "không được hỗ trợ")
+    |> validate_inclusion(:shipping_method, MyStore.Orders.Delivery.method_ids(),
+      message: "không được hỗ trợ"
+    )
     |> put_change(:status, "pending")
-    |> put_change(:shipping_fee, Decimal.new(0))
   end
 
   @doc """

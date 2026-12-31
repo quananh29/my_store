@@ -62,8 +62,8 @@ defmodule MyStoreWeb.AccountOrderControllerTest do
       assert response =~ "Đơn hàng của tôi"
       assert response =~ alice_order_one.order_code
       assert response =~ alice_order_two.order_code
-      assert response =~ "1.000.000₫"
-      assert response =~ "2.000.000₫"
+      assert response =~ "1.030.000₫"
+      assert response =~ "2.030.000₫"
       assert response =~ "2 sản phẩm"
       assert response =~ "Chờ xác nhận"
       assert response =~ "Đã xác nhận"
@@ -148,7 +148,9 @@ defmodule MyStoreWeb.AccountOrderControllerTest do
       assert response =~ "Member Phone"
       assert response =~ "1.000.000₫"
       assert response =~ "2.000.000₫"
-      assert response =~ "Miễn phí"
+      assert response =~ "30.000₫"
+      assert response =~ "2.030.000₫"
+      assert response =~ "Giao hàng tiêu chuẩn"
       assert response =~ "Thanh toán khi nhận hàng (COD)"
       assert response =~ ~p"/account/orders"
       assert response =~ ~p"/catalog"

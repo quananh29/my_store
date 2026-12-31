@@ -10,6 +10,7 @@
   - Chi tiết sản phẩm `/products/:id`: giá, giảm giá, thông số kỹ thuật, tình trạng kho, sản phẩm cùng danh mục.
 - **Giỏ hàng** (`/cart`, session-based): thêm sản phẩm từ card/chi tiết, cập nhật số lượng, xoá sản phẩm, xoá toàn bộ, badge số lượng trên header, cảnh báo hàng không khả dụng.
 - **Thanh toán & đơn hàng** (`/checkout`): form thông tin khách hàng, địa chỉ giao hàng, ghi chú, thanh toán COD; tạo đơn hàng + `order_items` trong transaction, snapshot giá/tên sản phẩm, kiểm tra và trừ tồn kho, xoá giỏ sau khi đặt thành công.
+- **Sổ địa chỉ & phương thức giao hàng**: khách đã đăng nhập quản lý địa chỉ nhận hàng tại `/account/addresses` (thêm/sửa/xoá, chọn mặc định); checkout hỗ trợ chọn địa chỉ đã lưu hoặc nhập địa chỉ khách vãng lai; chọn phương thức giao hàng cấu hình phí cố định (`standard` 30.000₫ / `express` 60.000₫, chỉnh trong `config/config.exs`), lưu snapshot phương thức/phí/địa chỉ và cộng phí vào tổng đơn.
 - **Xác nhận đơn hàng** (`/orders/:order_code`): trang thành công hiển thị mã đơn, trạng thái, sản phẩm, tổng tiền, thông tin nhận hàng/thanh toán; khách xem đơn vừa đặt qua session, khách đăng nhập xem đơn của mình; trang 404 thân thiện khi không tìm thấy.
 - **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu quyền **admin**): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `sku`, `description`, `warranty_months`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`); SKU duy nhất, chuẩn hoá uppercase; tìm kiếm catalog theo tên hoặc SKU.
@@ -84,8 +85,11 @@ lib/my_store/
   accounts/user.ex         # Schema + changeset User (role admin/customer)
   accounts/token.ex        # JWT HS256 (port từ JsonWebToken)
   cart.ex                  # Giỏ hàng: thêm/cập nhật/xoá, tính tạm tính từ DB
-  orders.ex                # Context đơn hàng: đặt hàng, tìm/lọc/phân trang, cập nhật trạng thái + hoàn kho
-  orders/order.ex          # Schema + changeset Order (khách hàng, trạng thái, tổng tiền)
+  addresses.ex             # Context sổ địa chỉ khách hàng: CRUD, mặc định, phạm vi theo user
+  addresses/address.ex     # Schema + changeset Address (người nhận, SĐT, địa chỉ, mặc định)
+  orders.ex                # Context đơn hàng: đặt hàng, phí ship, tìm/lọc/phân trang, cập nhật trạng thái + hoàn kho
+  orders/delivery.ex       # Phương thức giao hàng cấu hình + phí cố định (standard/express)
+  orders/order.ex          # Schema + changeset Order (khách hàng, trạng thái, shipping_method, tổng tiền)
   orders/order_item.ex     # Schema OrderItem (snapshot sản phẩm)
   storage.ex               # Validate/lưu/xoá ảnh upload local (JPG/PNG/WEBP, max 5MB)
   inventory.ex             # Context kho: điều chỉnh tồn kho, lịch sử biến động, thống kê/cảnh báo tồn thấp

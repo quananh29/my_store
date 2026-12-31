@@ -276,12 +276,14 @@ defmodule MyStore.Orders do
       end)
       |> Ecto.Multi.insert(:order, fn %{cart_items: items} ->
         subtotal = calculate_subtotal(items)
+        shipping_fee = shipping_fee_for(order_changeset)
+        total = Decimal.add(subtotal, shipping_fee)
 
         order_changeset
         |> Ecto.Changeset.put_change(:order_code, generate_order_code())
         |> Ecto.Changeset.put_change(:subtotal, subtotal)
-        |> Ecto.Changeset.put_change(:shipping_fee, Decimal.new(0))
-        |> Ecto.Changeset.put_change(:total, subtotal)
+        |> Ecto.Changeset.put_change(:shipping_fee, shipping_fee)
+        |> Ecto.Changeset.put_change(:total, total)
       end)
       |> Ecto.Multi.insert_all(:order_items, OrderItem, fn %{order: order, cart_items: items} ->
         now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -416,6 +418,11 @@ defmodule MyStore.Orders do
     Enum.reduce(items, Decimal.new(0), fn item, total ->
       Decimal.add(total, item.subtotal)
     end)
+  end
+
+  defp shipping_fee_for(order_changeset) do
+    method = Ecto.Changeset.get_field(order_changeset, :shipping_method)
+    MyStore.Orders.Delivery.fee(method)
   end
 
   defp apply_order_filters(query, filters) do

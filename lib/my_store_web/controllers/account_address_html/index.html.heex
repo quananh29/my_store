@@ -1,0 +1,64 @@
+<div class="catalog-container account-addresses-container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <.link href={~p"/"}>Trang chủ</.link>
+    <span class="breadcrumb-sep">/</span>
+    <span>Sổ địa chỉ</span>
+  </nav>
+
+  <div class="catalog-header account-orders-header">
+    <div>
+      <h1 class="catalog-title">Sổ địa chỉ</h1>
+      <p class="catalog-count">
+        Lưu địa chỉ nhận hàng để thanh toán nhanh hơn và chọn địa chỉ mặc định.
+      </p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/account/orders"} class="btn-secondary">Đơn hàng của tôi</.link>
+      <.link href={~p"/account/addresses/new"} class="btn-primary">+ Thêm địa chỉ</.link>
+    </div>
+  </div>
+
+  <div :if={@addresses == []} class="empty-state">
+    <p class="empty-title">Bạn chưa có địa chỉ nào</p>
+    <p class="empty-text">
+      Thêm địa chỉ nhận hàng để lần thanh toán tiếp theo nhanh chóng hơn.
+    </p>
+    <.link href={~p"/account/addresses/new"} class="btn-primary">+ Thêm địa chỉ</.link>
+  </div>
+
+  <div :if={@addresses != []} class="address-list">
+    <article :for={address <- @addresses} class="address-card">
+      <div class="address-card-head">
+        <div class="address-recipient">
+          <strong>{address.recipient_name}</strong>
+          <span class="address-phone">{address.phone}</span>
+        </div>
+        <span :if={address.is_default} class="badge badge-green">Mặc định</span>
+      </div>
+
+      <p class="address-text">{address.address}</p>
+
+      <div class="address-card-actions">
+        <.link
+          :if={!address.is_default}
+          href={~p"/account/addresses/#{address.id}/default"}
+          method="post"
+          class="btn-sm"
+        >
+          Đặt làm mặc định
+        </.link>
+        <.link href={~p"/account/addresses/#{address.id}/edit"} class="btn-sm">
+          Sửa
+        </.link>
+        <.link
+          href={~p"/account/addresses/#{address.id}"}
+          method="delete"
+          data-confirm="Bạn có chắc muốn xoá địa chỉ này?"
+          class="btn-sm btn-danger"
+        >
+          Xoá
+        </.link>
+      </div>
+    </article>
+  </div>
+</div>
