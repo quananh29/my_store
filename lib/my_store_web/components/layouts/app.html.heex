@@ -60,6 +60,13 @@
       >
         Đơn hàng của tôi
       </.link>
+      <.link
+        :if={!admin_user?(assigns[:current_user])}
+        href={~p"/account/addresses"}
+        class="nav-btn nav-btn-light"
+      >
+        Địa chỉ
+      </.link>
       <.link href={~p"/users/settings"} class="nav-user" title="Cài đặt tài khoản">
         {user_label(@current_user)}
       </.link>
