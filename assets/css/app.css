@@ -4021,3 +4021,86 @@ html[data-theme="dark"] .hover\:bg-zinc-50:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Checkout saved address and delivery options                          */
+/* ------------------------------------------------------------------ */
+.saved-address-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.saved-address-field .filter-select {
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Customer address book                                                */
+/* ------------------------------------------------------------------ */
+.account-addresses-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.address-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.address-card {
+  background: var(--color-background-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  box-shadow: var(--shadow-low);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.address-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.address-recipient {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  color: var(--color-text-primary);
+}
+
+.address-phone {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.address-text {
+  margin: 0;
+  flex: 1 0 auto;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.address-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 560px) {
+  .address-list {
+    grid-template-columns: 1fr;
+  }
+}

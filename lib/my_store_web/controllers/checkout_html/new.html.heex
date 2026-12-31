@@ -16,8 +16,36 @@
 
   <div class="checkout-layout">
     <div class="checkout-form-card">
-      <.form for={@form} action={~p"/checkout"} method="post" class="checkout-form">
+      <.form
+        for={@form}
+        action={~p"/checkout"}
+        method="post"
+        class="checkout-form"
+        data-checkout-form="true"
+        data-delivery-fees={delivery_fees_json()}
+        data-subtotal={@cart.subtotal}
+      >
         <h2 class="checkout-section-title">Thông tin nhận hàng</h2>
+
+        <div :if={@addresses != []} class="saved-address-field">
+          <label for="saved_address_id" class="filter-label">Chọn địa chỉ đã lưu</label>
+          <select id="saved_address_id" name="saved_address_id" class="filter-select">
+            <option value="" selected={@saved_address_id == ""}>
+              Nhập địa chỉ mới bên dưới
+            </option>
+            <option
+              :for={address <- @addresses}
+              value={address.id}
+              selected={to_string(address.id) == to_string(@saved_address_id)}
+            >
+              {saved_address_label(address)}
+            </option>
+          </select>
+          <p class="form-hint">
+            Khi chọn địa chỉ đã lưu, thông tin người nhận và địa chỉ bên dưới sẽ dùng theo địa
+            chỉ đó.
+          </p>
+        </div>
 
         <div class="form-grid">
           <.input
@@ -53,6 +81,19 @@
             label="Phương thức thanh toán"
             options={[{"Thanh toán khi nhận hàng (COD)", "cod"}]}
           />
+
+          <div class="form-field-wide">
+            <.input
+              field={@form[:shipping_method]}
+              type="select"
+              label="Phương thức giao hàng"
+              options={delivery_method_options()}
+              required
+            />
+            <p class="form-hint">
+              Phí giao hàng được cộng vào tổng đơn hàng theo phương thức bạn chọn.
+            </p>
+          </div>
 
           <div class="form-field-wide">
             <.input
@@ -104,11 +145,11 @@
       </div>
       <div class="summary-row">
         <span>Phí vận chuyển</span>
-        <span>Miễn phí</span>
+        <span data-checkout-shipping-fee>{shipping_fee_label(@shipping_fee)}</span>
       </div>
       <div class="summary-total">
         <span>Tổng cộng</span>
-        <strong>{price(@cart.subtotal)}</strong>
+        <strong data-checkout-total>{price(@order_total)}</strong>
       </div>
 
       <p class="cart-checkout-note">
