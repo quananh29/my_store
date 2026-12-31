@@ -18,6 +18,8 @@ defmodule MyStoreWeb.OrderHTML do
     if Decimal.equal?(fee, Decimal.new(0)), do: "Miễn phí", else: price(fee)
   end
 
+  def shipping_method_label(method), do: Order.shipping_method_label(method)
+
   def order_quantity(%{items: items}) do
     Enum.reduce(items, 0, fn item, total -> total + item.quantity end)
   end

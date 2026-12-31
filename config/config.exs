@@ -10,7 +10,21 @@ import Config
 config :my_store,
   ecto_repos: [MyStore.Repo],
   generators: [timestamp_type: :utc_datetime],
-  upload_dir: Path.expand("../priv/static/uploads/products", __DIR__)
+  upload_dir: Path.expand("../priv/static/uploads/products", __DIR__),
+  delivery_methods: [
+    %{
+      id: "standard",
+      label: "Giao hàng tiêu chuẩn",
+      description: "Nhận hàng trong 2–4 ngày làm việc",
+      fee: "30000"
+    },
+    %{
+      id: "express",
+      label: "Giao hàng nhanh",
+      description: "Nhận hàng trong 1 ngày làm việc",
+      fee: "60000"
+    }
+  ]
 
 # Configures the endpoint
 config :my_store, MyStoreWeb.Endpoint,
