@@ -34,12 +34,13 @@ defmodule MyStore.OrdersTest do
 
       assert order.status == "pending"
       assert order.payment_method == "cod"
+      assert order.shipping_method == "standard"
       assert order.customer_name == "Nguyễn Văn A"
       assert order.user_id == nil
       assert Regex.match?(~r/^MS\d{6}-[0-9A-F]{6}$/, order.order_code)
       assert Decimal.equal?(order.subtotal, Decimal.new("2200000"))
-      assert Decimal.equal?(order.shipping_fee, Decimal.new("0"))
-      assert Decimal.equal?(order.total, Decimal.new("2200000"))
+      assert Decimal.equal?(order.shipping_fee, Decimal.new("30000"))
+      assert Decimal.equal?(order.total, Decimal.new("2230000"))
 
       assert length(order.items) == 2
 
@@ -58,6 +59,32 @@ defmodule MyStore.OrdersTest do
       assert Catalog.get_product!(second.id).stock_quantity == 2
       assert Repo.aggregate(Order, :count) == 1
       assert Repo.aggregate(OrderItem, :count) == 2
+    end
+
+    test "stores express delivery method, flat fee and snapshot fields on the order" do
+      product = product_fixture(%{price: "1000000", stock_quantity: 5})
+      attrs = Map.put(@valid_attrs, "shipping_method", "express")
+
+      assert {:ok, order} = Orders.place_order(%{to_string(product.id) => 1}, attrs)
+
+      assert order.shipping_method == "express"
+      assert order.customer_name == "Nguyễn Văn A"
+      assert order.shipping_address == "123 Đường Lê Lợi, Quận 1, TP.HCM"
+      assert Decimal.equal?(order.subtotal, Decimal.new("1000000"))
+      assert Decimal.equal?(order.shipping_fee, Decimal.new("60000"))
+      assert Decimal.equal?(order.total, Decimal.new("1060000"))
+    end
+
+    test "rejects unsupported delivery methods" do
+      product = product_fixture(%{stock_quantity: 5})
+      attrs = Map.put(@valid_attrs, "shipping_method", "drone")
+
+      assert {:error, {:invalid_order, changeset}} =
+               Orders.place_order(%{to_string(product.id) => 1}, attrs)
+
+      assert "không được hỗ trợ" in errors_on(changeset).shipping_method
+      assert Repo.aggregate(Order, :count) == 0
+      assert Catalog.get_product!(product.id).stock_quantity == 5
     end
 
     test "associates the order with a logged-in user" do
@@ -205,6 +232,9 @@ defmodule MyStore.OrdersTest do
       assert Order.status_label("other") == "other"
       assert Order.payment_method_label("cod") == "Thanh toán khi nhận hàng (COD)"
       assert Order.payment_method_label("other") == "other"
+      assert Order.shipping_method_label("standard") == "Giao hàng tiêu chuẩn"
+      assert Order.shipping_method_label("express") == "Giao hàng nhanh"
+      assert Order.shipping_method_label("other") == "other"
     end
   end
 
