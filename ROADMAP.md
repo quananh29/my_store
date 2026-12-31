@@ -65,11 +65,22 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - `/admin/inventory`: thống kê tổng sản phẩm/tồn kho/sắp hết hàng/hết hàng, tìm kiếm theo tên/SKU, lọc mức tồn kho, lịch sử biến động gần đây.
   - `/admin/inventory/:product_id`: điều chỉnh nhập kho, xuất kho (không vượt tồn hiện tại) hoặc kiểm kê; React island Astryx cho form điều chỉnh kèm fallback HEEx.
   - Cảnh báo “Sắp hết hàng”/“Hết hàng” trên danh sách sản phẩm admin và trang kho; chặn đặt hàng vượt tồn kho.
+- [x] **Ngày 10 — Sổ địa chỉ & phương thức giao hàng**
+  - Bảng `addresses` theo user (người nhận, SĐT, địa chỉ, mặc định); ràng buộc mỗi user có tối đa một địa chỉ mặc định.
+  - `/account/addresses`: thêm/sửa/xoá địa chỉ, đặt mặc định; địa chỉ đầu tiên tự động mặc định, xoá địa chỉ mặc định sẽ chuyển mặc định sang địa chỉ kế tiếp.
+  - Checkout hỗ trợ chọn địa chỉ đã lưu (prefill mặc định) hoặc nhập địa chỉ mới/khách vãng lai; chặn dùng địa chỉ của người khác.
+  - Phương thức giao hàng cấu hình phí cố định trong `config/config.exs` (`standard` 30.000₫, `express` 60.000₫), cập nhật tổng tiền phía client và server.
+  - Đơn hàng lưu snapshot `shipping_method`, `shipping_fee` và thông tin người nhận/địa chỉ; hiển thị ở xác nhận đơn, lịch sử đơn khách và chi tiết đơn admin.
 
 ## Kế hoạch tiếp theo
 
-- [ ] **Vận chuyển**: sổ địa chỉ khách hàng, phương thức giao hàng, phí ship.
-- [ ] **Đánh giá sản phẩm**: khách đánh giá, xếp hạng sao.
-- [ ] **Mã giảm giá / khuyến mãi**: voucher, flash sale.
-- [ ] **Dashboard quản trị**: doanh thu, đơn hàng gần đây, cảnh báo tồn kho thấp.
-- [ ] **Tìm kiếm nâng cao & gợi ý**: lọc theo thông số, sản phẩm liên quan thông minh.
+- [ ] **Ngày 11 — Đánh giá & xếp hạng sản phẩm** (#28): khách đánh giá, xếp hạng sao.
+- [ ] **Ngày 12 — Mã giảm giá & khuyến mãi** (#29): voucher, flash sale.
+- [ ] **Ngày 13 — Wishlist & so sánh sản phẩm** (#30).
+- [ ] **Ngày 14 — Dashboard quản trị & báo cáo** (#31): doanh thu, đơn hàng gần đây, cảnh báo tồn kho thấp.
+- [ ] **Ngày 15 — Tìm kiếm nâng cao & gợi ý sản phẩm** (#32): lọc theo thông số, gợi ý sản phẩm liên quan.
+- [ ] **Ngày 16 — Thanh toán online** (#33): tích hợp VNPAY/MoMo sandbox.
+- [ ] **Ngày 17 — Email thông báo** (#34): gửi email đơn hàng với Swoosh.
+- [ ] **Ngày 18 — Mở rộng JSON API & tài liệu API** (#35).
+- [ ] **Ngày 19 — Bảo mật, hiệu năng & hoàn thiện admin** (#36).
+- [ ] **Ngày 20 — CI/CD, triển khai production & monitoring** (#37).
