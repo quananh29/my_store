@@ -1,0 +1,203 @@
+<div class="crud-container admin-reviews-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Quản lý đánh giá</h1>
+      <p class="crud-subtitle">
+        Theo dõi và ẩn/hiện đánh giá của khách hàng trên cửa hàng.
+      </p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
+      <.link href={~p"/admin/products"} class="btn-secondary">Sản phẩm</.link>
+      <.link href={~p"/admin/orders"} class="btn-secondary">Đơn hàng</.link>
+    </div>
+  </div>
+
+  <div class="admin-order-summary">
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Tổng đánh giá</span>
+      <strong class="admin-stat-value">{@total_review_count}</strong>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Đang hiển thị</span>
+      <strong class="admin-stat-value">{Map.get(@status_counts, "visible", 0)}</strong>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">Đã ẩn</span>
+      <strong class="admin-stat-value">{Map.get(@status_counts, "hidden", 0)}</strong>
+    </div>
+  </div>
+
+  <nav class="admin-order-tabs" aria-label="Lọc theo trạng thái đánh giá">
+    <.link
+      href={admin_reviews_path(Map.delete(@filters, "status"))}
+      class={["admin-tab", @filters["status"] == "" && "active"]}
+    >
+      Tất cả <em>{@total_review_count}</em>
+    </.link>
+    <.link
+      href={admin_reviews_path(Map.put(@filters, "status", "visible"))}
+      class={["admin-tab", @filters["status"] == "visible" && "active"]}
+    >
+      Đang hiển thị <em>{Map.get(@status_counts, "visible", 0)}</em>
+    </.link>
+    <.link
+      href={admin_reviews_path(Map.put(@filters, "status", "hidden"))}
+      class={["admin-tab", @filters["status"] == "hidden" && "active"]}
+    >
+      Đã ẩn <em>{Map.get(@status_counts, "hidden", 0)}</em>
+    </.link>
+  </nav>
+
+  <div class="admin-filter-card">
+    <form action={~p"/admin/reviews"} method="get" class="admin-order-filter-form" role="search">
+      <input
+        :if={@filters["status"] != ""}
+        type="hidden"
+        name="status"
+        value={@filters["status"]}
+      />
+
+      <div class="admin-filter-search">
+        <label for="admin-reviews-q" class="filter-label">Tìm kiếm đánh giá</label>
+        <input
+          id="admin-reviews-q"
+          type="search"
+          name="q"
+          value={@filters["q"]}
+          class="filter-input"
+          placeholder="Sản phẩm, khách hàng, nội dung đánh giá..."
+        />
+      </div>
+
+      <div class="admin-filter-actions">
+        <button type="submit" class="btn-primary">Tìm kiếm</button>
+        <.link
+          :if={@filters["q"] != "" or @filters["status"] != ""}
+          href={~p"/admin/reviews"}
+          class="btn-secondary"
+        >
+          Xoá lọc
+        </.link>
+      </div>
+    </form>
+  </div>
+
+  <div :if={@reviews == []} class="empty-state">
+    <p class="empty-title">Không tìm thấy đánh giá</p>
+    <p class="empty-text">
+      {if @filters["q"] != "" or @filters["status"] != "",
+        do: "Thử thay đổi từ khoá hoặc bộ lọc trạng thái.",
+        else: "Đánh giá của khách hàng sẽ xuất hiện tại đây."}
+    </p>
+    <.link
+      :if={@filters["q"] != "" or @filters["status"] != ""}
+      href={~p"/admin/reviews"}
+      class="btn-primary"
+    >
+      Xem tất cả đánh giá
+    </.link>
+  </div>
+
+  <div :if={@reviews != []} class="table-wrapper">
+    <table class="data-table admin-reviews-table">
+      <thead>
+        <tr>
+          <th>Sản phẩm</th>
+          <th>Khách hàng</th>
+          <th>Đánh giá</th>
+          <th>Nội dung</th>
+          <th>Trạng thái</th>
+          <th>Ngày gửi</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={review <- @reviews}>
+          <td>
+            <.link href={~p"/products/#{review.product_id}"} class="product-link">
+              {review.product && review.product.product_name}
+            </.link>
+          </td>
+          <td>
+            <div class="admin-review-customer">
+              <strong>{Review.user_display_name(review)}</strong>
+              <span :if={review.user}>{review.user.email}</span>
+            </div>
+          </td>
+          <td>
+            <span class="rating-stars" aria-hidden="true">{star_string(review.rating)}</span>
+            <span class="admin-review-rating">{review.rating}/5</span>
+          </td>
+          <td class="admin-review-comment">{review.comment}</td>
+          <td>
+            <span class={[
+              "badge",
+              review.status == "visible" && "badge-green",
+              review.status == "hidden" && "badge-red"
+            ]}>
+              {Review.status_label(review.status)}
+            </span>
+          </td>
+          <td class="whitespace-nowrap">{datetime(review.inserted_at)}</td>
+          <td class="table-actions">
+            <.link
+              :if={review.status == "visible"}
+              href={~p"/admin/reviews/#{review.id}/hide"}
+              method="put"
+              class="btn-sm btn-danger"
+            >
+              Ẩn
+            </.link>
+            <.link
+              :if={review.status == "hidden"}
+              href={~p"/admin/reviews/#{review.id}/unhide"}
+              method="put"
+              class="btn-sm"
+            >
+              Hiện
+            </.link>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div :if={@reviews != []} class="admin-list-footer">
+    <span>Hiển thị {@pagination.total} đánh giá</span>
+
+    <nav
+      :if={@pagination.total_pages > 1}
+      class="pagination"
+      aria-label="Phân trang đánh giá"
+    >
+      <.link
+        :if={@pagination.page > 1}
+        href={admin_reviews_path(@filters, @pagination.page - 1)}
+        class="page-link"
+      >
+        &larr; Trước
+      </.link>
+      <span :if={@pagination.page == 1} class="page-link disabled">&larr; Trước</span>
+
+      <.link
+        :for={page <- page_numbers(@pagination.page, @pagination.total_pages)}
+        href={admin_reviews_path(@filters, page)}
+        class={["page-link", page == @pagination.page && "active"]}
+      >
+        {page}
+      </.link>
+
+      <.link
+        :if={@pagination.page < @pagination.total_pages}
+        href={admin_reviews_path(@filters, @pagination.page + 1)}
+        class="page-link"
+      >
+        Sau &rarr;
+      </.link>
+      <span :if={@pagination.page == @pagination.total_pages} class="page-link disabled">
+        Sau &rarr;
+      </span>
+    </nav>
+  </div>
+</div>

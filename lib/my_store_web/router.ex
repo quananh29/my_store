@@ -64,6 +64,18 @@ defmodule MyStoreWeb.Router do
     get "/inventory", AdminInventoryController, :index
     get "/inventory/:product_id", AdminInventoryController, :show
     post "/inventory/:product_id/adjust", AdminInventoryController, :adjust
+    get "/reviews", AdminReviewController, :index
+    put "/reviews/:id/hide", AdminReviewController, :hide
+    put "/reviews/:id/unhide", AdminReviewController, :unhide
+  end
+
+  scope "/", MyStoreWeb do
+    pipe_through [:browser, :require_authenticated_user]
+
+    post "/products/:product_id/reviews", ReviewController, :create
+    get "/products/:product_id/reviews/:id/edit", ReviewController, :edit
+    put "/products/:product_id/reviews/:id", ReviewController, :update
+    delete "/products/:product_id/reviews/:id", ReviewController, :delete
   end
 
   scope "/account", MyStoreWeb do

@@ -54,6 +54,13 @@
         Kho hàng
       </.link>
       <.link
+        :if={admin_user?(assigns[:current_user])}
+        href={~p"/admin/reviews"}
+        class="nav-btn nav-btn-light"
+      >
+        Đánh giá
+      </.link>
+      <.link
         :if={!admin_user?(assigns[:current_user])}
         href={~p"/account/orders"}
         class="nav-btn nav-btn-light"
