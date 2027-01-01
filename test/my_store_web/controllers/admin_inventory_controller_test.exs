@@ -132,7 +132,7 @@ defmodule MyStoreWeb.AdminInventoryControllerTest do
       assert response =~ "Điều chỉnh tồn kho"
       assert response =~ product.product_name
       assert response =~ "ADJ-1"
-      assert response =~ "12"
+      assert response =~ "15"
       assert response =~ "Tạo phiếu điều chỉnh"
       assert response =~ ~s(data-astryx-island="stock-adjustment-form")
       assert response =~ "adjustment[reason]"
