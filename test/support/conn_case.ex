@@ -19,6 +19,7 @@ defmodule MyStoreWeb.ConnCase do
       import MyStore.AccountsFixtures
       import MyStore.AddressFixtures
       import MyStore.CatalogFixtures
+      import MyStore.ReviewFixtures
       import MyStore.UploadFixtures
       import MyStoreWeb.ConnCase
     end

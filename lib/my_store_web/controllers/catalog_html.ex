@@ -5,6 +5,7 @@ defmodule MyStoreWeb.CatalogHTML do
 
   alias MyStore.Cart
   alias MyStore.Catalog.Product
+  alias MyStore.Reviews.Review
 
   embed_templates "catalog_html/*"
 
@@ -12,6 +13,13 @@ defmodule MyStoreWeb.CatalogHTML do
     first_page = max(current_page - 2, 1)
     last_page = min(current_page + 2, total_pages)
     Enum.to_list(first_page..last_page)
+  end
+
+  def review_form_error(form) do
+    case form.errors[:product_id] do
+      {message, _opts} -> message
+      _ -> nil
+    end
   end
 
   def gallery_island?(product) do

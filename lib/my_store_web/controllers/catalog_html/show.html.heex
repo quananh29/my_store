@@ -65,6 +65,8 @@
 
       <p :if={@product.sku} class="detail-sku">Mã sản phẩm: {@product.sku}</p>
 
+      <.rating_summary average={@product.rating_average} count={@product.review_count} />
+
       <div class="detail-price-row">
         <span class="detail-price">{price(@product.price)}</span>
         <del
@@ -182,6 +184,130 @@
       </div>
     </div>
   </div>
+
+  <section class="product-reviews-section" id="reviews">
+    <div class="section-heading reviews-section-heading">
+      <div>
+        <h2>Đánh giá sản phẩm</h2>
+        <.rating_summary average={@product.rating_average} count={@product.review_count} />
+      </div>
+    </div>
+
+    <div class="reviews-layout">
+      <div class="review-form-column">
+        <%= if @current_user do %>
+          <div :if={@user_review} class="review-own-card">
+            <div class="review-own-head">
+              <h3>Đánh giá của bạn</h3>
+              <span class={[
+                "badge",
+                @user_review.status == "visible" && "badge-green",
+                @user_review.status == "hidden" && "badge-amber"
+              ]}>
+                {Review.status_label(@user_review.status)}
+              </span>
+            </div>
+            <div class="review-card-meta">
+              <span class="review-rating">
+                <span class="rating-stars" aria-hidden="true">
+                  {star_string(@user_review.rating)}
+                </span>
+                {@user_review.rating}/5
+              </span>
+              <span class="review-date">{datetime(@user_review.inserted_at)}</span>
+            </div>
+            <p class="review-comment">{@user_review.comment}</p>
+            <p :if={review_form_error(@review_form)} class="review-form-error">
+              {review_form_error(@review_form)}
+            </p>
+            <div class="review-own-actions">
+              <.link
+                href={~p"/products/#{@product.id}/reviews/#{@user_review.id}/edit"}
+                class="btn-sm"
+              >
+                Sửa đánh giá
+              </.link>
+              <.link
+                href={~p"/products/#{@product.id}/reviews/#{@user_review.id}"}
+                method="delete"
+                data-confirm="Bạn có chắc muốn xoá đánh giá này?"
+                class="btn-sm btn-danger"
+              >
+                Xoá
+              </.link>
+            </div>
+          </div>
+
+          <div :if={is_nil(@user_review)} class="review-form-card">
+            <h3>Viết đánh giá của bạn</h3>
+            <.form
+              for={@review_form}
+              action={~p"/products/#{@product.id}/reviews"}
+              method="post"
+              class="review-form"
+            >
+              <.input
+                field={@review_form[:rating]}
+                type="select"
+                label="Đánh giá"
+                prompt="Chọn số sao"
+                options={Review.rating_options()}
+                required
+              />
+
+              <.input
+                field={@review_form[:comment]}
+                type="textarea"
+                label="Nhận xét"
+                rows="4"
+                required
+                placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..."
+              />
+
+              <p :if={review_form_error(@review_form)} class="review-form-error">
+                {review_form_error(@review_form)}
+              </p>
+
+              <div class="review-form-actions">
+                <button type="submit" class="btn-primary">Gửi đánh giá</button>
+              </div>
+            </.form>
+          </div>
+        <% else %>
+          <div class="review-login-prompt">
+            <.link href={~p"/users/log-in"}>Đăng nhập</.link> để viết đánh giá sản phẩm.
+          </div>
+        <% end %>
+      </div>
+
+      <div class="reviews-list-column">
+        <h3>Khách hàng nhận xét ({@product.review_count})</h3>
+
+        <div :if={@reviews == []} class="empty-state review-empty-state">
+          <p class="empty-title">Chưa có đánh giá nào</p>
+          <p class="empty-text">Hãy là người đầu tiên chia sẻ cảm nhận về sản phẩm này.</p>
+        </div>
+
+        <div :if={@reviews != []} class="reviews-list">
+          <article :for={review <- @reviews} class="review-card">
+            <div class="review-card-head">
+              <div>
+                <strong>{Review.user_display_name(review)}</strong>
+                <span class="review-date">{datetime(review.inserted_at)}</span>
+              </div>
+              <span class="review-rating">
+                <span class="rating-stars" aria-hidden="true">
+                  {star_string(review.rating)}
+                </span>
+                {review.rating}/5
+              </span>
+            </div>
+            <p class="review-comment">{review.comment}</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section :if={@related_products != []} class="home-section related-section">
     <div class="section-heading">

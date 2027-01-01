@@ -27,6 +27,7 @@ defmodule MyStore.Catalog do
         limit: ^limit
     )
     |> Repo.preload(:images)
+    |> with_review_stats()
   end
 
   def discounted_products(limit \\ 5) do
@@ -37,6 +38,7 @@ defmodule MyStore.Catalog do
         limit: ^limit
     )
     |> Repo.preload(:images)
+    |> with_review_stats()
   end
 
   def related_products(%Product{} = product, limit \\ 4) do
@@ -47,6 +49,7 @@ defmodule MyStore.Catalog do
         limit: ^limit
     )
     |> Repo.preload(:images)
+    |> with_review_stats()
   end
 
   @doc """
@@ -79,6 +82,7 @@ defmodule MyStore.Catalog do
       |> offset(^((page - 1) * @per_page))
       |> Repo.all()
       |> Repo.preload(:images)
+      |> with_review_stats()
 
     %{
       products: products,
@@ -120,11 +124,16 @@ defmodule MyStore.Catalog do
   def get_product(id) do
     case Repo.get(Product, id) do
       nil -> nil
-      product -> Repo.preload(product, :images)
+      product -> product |> Repo.preload(:images) |> with_review_stats()
     end
   end
 
-  def get_product!(id), do: Repo.get!(Product, id) |> Repo.preload(:images)
+  def get_product!(id) do
+    Product
+    |> Repo.get!(id)
+    |> Repo.preload(:images)
+    |> with_review_stats()
+  end
 
   @doc """
   Fetches a product from a path id, raising `Ecto.NoResultsError` (404) for
@@ -251,6 +260,26 @@ defmodule MyStore.Catalog do
     image_ids
     |> List.wrap()
     |> Enum.each(&delete_gallery_image(product, &1))
+  end
+
+  defp with_review_stats(%Product{} = product) do
+    [product]
+    |> with_review_stats()
+    |> hd()
+  end
+
+  defp with_review_stats(products) when is_list(products) do
+    stats = MyStore.Reviews.stats_for_products(Enum.map(products, & &1.id))
+
+    Enum.map(products, fn product ->
+      case Map.get(stats, product.id) do
+        nil ->
+          %{product | rating_average: nil, review_count: 0}
+
+        %{average: average, count: count} ->
+          %{product | rating_average: average, review_count: count}
+      end
+    end)
   end
 
   defp next_gallery_position(%Product{} = product) do

@@ -60,6 +60,12 @@ defmodule MyStoreWeb.StoreComponents do
           {@product.product_name}
         </.link>
 
+        <.rating_summary
+          average={@product.rating_average}
+          count={@product.review_count}
+          compact
+        />
+
         <div class="product-tech">
           <span :if={@product.screen_size}>{@product.screen_size}</span>
           <span :if={@product.refresh_rate}>{@product.refresh_rate}</span>
@@ -118,6 +124,44 @@ defmodule MyStoreWeb.StoreComponents do
     </div>
     """
   end
+
+  @doc """
+  Renders a compact rating summary with stars, average and review count.
+  """
+  attr :average, :float, default: nil
+  attr :count, :integer, default: 0
+  attr :compact, :boolean, default: false
+
+  def rating_summary(assigns) do
+    assigns =
+      assigns
+      |> assign(:stars, star_string(assigns.average))
+      |> assign(:average_label, format_average(assigns.average))
+
+    ~H"""
+    <div class={["rating-summary", @compact && "rating-summary-compact"]}>
+      <span class="rating-stars" aria-hidden="true">{@stars}</span>
+      <span :if={@count > 0} class="rating-text">
+        {@average_label}/5 ({@count} đánh giá)
+      </span>
+      <span :if={@count == 0} class="rating-text">Chưa có đánh giá</span>
+    </div>
+    """
+  end
+
+  def star_string(nil), do: "☆☆☆☆☆"
+
+  def star_string(value) when is_number(value) do
+    filled = value |> round() |> max(0) |> min(5)
+    String.duplicate("★", filled) <> String.duplicate("☆", 5 - filled)
+  end
+
+  def star_string(_value), do: "☆☆☆☆☆"
+
+  def format_average(nil), do: "0.0"
+  def format_average(value) when is_float(value), do: :erlang.float_to_binary(value, decimals: 1)
+  def format_average(value) when is_integer(value), do: "#{value}.0"
+  def format_average(_value), do: "0.0"
 
   @doc """
   Builds a `/catalog` URL preserving active filters and setting the page.

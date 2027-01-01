@@ -45,6 +45,9 @@ defmodule MyStore.Catalog.Product do
     field :installment, :boolean, default: true
     field :brand, :integer, default: 1
 
+    field :rating_average, :float, virtual: true
+    field :review_count, :integer, virtual: true, default: 0
+
     has_many :images, MyStore.Catalog.ProductImage
 
     timestamps(type: :utc_datetime)
