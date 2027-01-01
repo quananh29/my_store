@@ -72,9 +72,14 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Phương thức giao hàng cấu hình phí cố định trong `config/config.exs` (`standard` 30.000₫, `express` 60.000₫), cập nhật tổng tiền phía client và server.
   - Đơn hàng lưu snapshot `shipping_method`, `shipping_fee` và thông tin người nhận/địa chỉ; hiển thị ở xác nhận đơn, lịch sử đơn khách và chi tiết đơn admin.
 
+- [x] **Ngày 11 — Đánh giá & xếp hạng sản phẩm**
+  - Bảng `reviews` (sản phẩm, user, điểm 1–5, bình luận, trạng thái `visible`/`hidden`), ràng buộc mỗi user chỉ đánh giá một lần/sản phẩm và check constraint điểm/trạng thái.
+  - Khách đã đăng nhập gửi đánh giá tại trang chi tiết sản phẩm, sửa/xoá đánh giá của mình; khách vãng lai được nhắc đăng nhập.
+  - Điểm trung bình (làm tròn 1 chữ số) và số lượt đánh giá hiển thị trên thẻ sản phẩm, catalog và trang chi tiết; chỉ tính đánh giá đang hiển thị.
+  - Admin `/admin/reviews`: thống kê, tìm kiếm theo sản phẩm/khách/nội dung, lọc trạng thái, ẩn/hiện đánh giá; đánh giá bị ẩn không còn hiển thị hoặc tính điểm ngoài storefront.
+
 ## Kế hoạch tiếp theo
 
-- [ ] **Ngày 11 — Đánh giá & xếp hạng sản phẩm** (#28): khách đánh giá, xếp hạng sao.
 - [ ] **Ngày 12 — Mã giảm giá & khuyến mãi** (#29): voucher, flash sale.
 - [ ] **Ngày 13 — Wishlist & so sánh sản phẩm** (#30).
 - [ ] **Ngày 14 — Dashboard quản trị & báo cáo** (#31): doanh thu, đơn hàng gần đây, cảnh báo tồn kho thấp.
