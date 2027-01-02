@@ -4339,3 +4339,115 @@ html[data-theme="dark"] .hover\:bg-zinc-50:hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* ------------------------------------------------------------------ */
+/* Coupons and checkout discounts                                      */
+/* ------------------------------------------------------------------ */
+.coupon-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.coupon-apply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coupon-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.coupon-input-row .filter-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.coupon-applied {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--color-background-green);
+  border: 1px solid var(--color-border-green);
+  border-radius: var(--radius-element);
+}
+
+.coupon-applied-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+}
+
+.coupon-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-secondary);
+}
+
+.coupon-code {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--color-text-green);
+}
+
+.coupon-discount {
+  font-weight: 700;
+  color: var(--color-text-green);
+  white-space: nowrap;
+}
+
+.coupon-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-element);
+  background: var(--color-background-red);
+  color: var(--color-text-red);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.summary-discount {
+  color: var(--color-text-green);
+}
+
+.summary-discount strong {
+  color: var(--color-text-green);
+}
+
+.coupon-remove-form {
+  margin: 0;
+  display: inline-flex;
+}
+
+.admin-coupons-table {
+  min-width: 980px;
+}
+
+.coupon-code-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.03em;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 480px) {
+  .coupon-input-row {
+    flex-direction: column;
+  }
+
+  .coupon-input-row .btn-sm {
+    width: 100%;
+  }
+}

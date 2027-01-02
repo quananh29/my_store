@@ -108,10 +108,16 @@
         <span>Phí vận chuyển</span>
         <span>Tính khi thanh toán</span>
       </div>
+      <div :if={@coupon.coupon} class="summary-row summary-discount">
+        <span>Giảm giá ({@coupon.code})</span>
+        <strong>-{price(@coupon.discount)}</strong>
+      </div>
       <div class="summary-total">
         <span>Tổng cộng</span>
-        <strong>{price(@cart.subtotal)}</strong>
+        <strong>{price(@coupon.total)}</strong>
       </div>
+
+      <.coupon_box coupon={@coupon} return_to={~p"/cart"} input_id="coupon-code-cart" />
 
       <.link
         :if={@cart.unavailable_count == 0}

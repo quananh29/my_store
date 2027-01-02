@@ -24,6 +24,7 @@
         data-checkout-form="true"
         data-delivery-fees={delivery_fees_json()}
         data-subtotal={@cart.subtotal}
+        data-discount={@discount_amount}
       >
         <h2 class="checkout-section-title">Thông tin nhận hàng</h2>
 
@@ -147,10 +148,16 @@
         <span>Phí vận chuyển</span>
         <span data-checkout-shipping-fee>{shipping_fee_label(@shipping_fee)}</span>
       </div>
+      <div :if={@coupon.coupon} class="summary-row summary-discount">
+        <span>Giảm giá ({@coupon.code})</span>
+        <strong>-{price(@coupon.discount)}</strong>
+      </div>
       <div class="summary-total">
         <span>Tổng cộng</span>
         <strong data-checkout-total>{price(@order_total)}</strong>
       </div>
+
+      <.coupon_box coupon={@coupon} return_to={~p"/checkout"} input_id="coupon-code-checkout" />
 
       <p class="cart-checkout-note">
         Bạn sẽ thanh toán khi nhận hàng (COD). Đơn hàng sẽ được xác nhận sau khi đặt thành công.

@@ -70,13 +70,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const fees = JSON.parse(form.dataset.deliveryFees || "{}")
   const subtotal = Number(form.dataset.subtotal || 0)
+  const discount = Number(form.dataset.discount || 0)
   const formatVnd = (value) =>
     new Intl.NumberFormat("vi-VN").format(Math.round(value)) + "₫"
 
   const updateSummary = () => {
     const fee = Number(fees[select.value] || 0)
     feeElement.textContent = fee === 0 ? "Miễn phí" : formatVnd(fee)
-    totalElement.textContent = formatVnd(subtotal + fee)
+    totalElement.textContent = formatVnd(Math.max(subtotal - discount + fee, 0))
   }
 
   select.addEventListener("change", updateSummary)

@@ -3,11 +3,14 @@ defmodule MyStoreWeb.CartController do
 
   alias MyStore.Cart
   alias MyStore.Catalog
-  alias MyStoreWeb.CartSession
+  alias MyStore.Coupons
+  alias MyStoreWeb.{CartSession, CouponSession}
 
   def show(conn, _params) do
     details = Cart.details(conn.assigns.cart)
-    render(conn, :show, page_title: "Giỏ hàng", cart: details)
+    coupon = CouponSession.resolve(conn, details.subtotal)
+
+    render(conn, :show, page_title: "Giỏ hàng", cart: details, coupon: coupon)
   end
 
   def add(conn, %{"product_id" => product_id} = params) do
@@ -70,6 +73,45 @@ defmodule MyStoreWeb.CartController do
     |> CartSession.put_cart(%{})
     |> put_flash(:info, "Đã xoá toàn bộ giỏ hàng.")
     |> redirect(to: ~p"/cart")
+  end
+
+  def apply_coupon(conn, %{"code" => code} = params) do
+    return_to = safe_return_to(params["return_to"], ~p"/cart")
+    details = Cart.details(conn.assigns.cart)
+
+    if details.items == [] do
+      conn
+      |> put_flash(:error, "Giỏ hàng đang trống.")
+      |> redirect(to: return_to)
+    else
+      case Coupons.validate(code, details.subtotal) do
+        {:ok, %{coupon: coupon}} ->
+          conn
+          |> CouponSession.put_coupon(coupon.code)
+          |> put_flash(:info, "Đã áp dụng mã giảm giá #{coupon.code}.")
+          |> redirect(to: return_to)
+
+        {:error, reason} ->
+          conn
+          |> put_flash(:error, Coupons.error_message(reason))
+          |> redirect(to: return_to)
+      end
+    end
+  end
+
+  def apply_coupon(conn, _params) do
+    conn
+    |> put_flash(:error, Coupons.error_message(:blank))
+    |> redirect(to: ~p"/cart")
+  end
+
+  def remove_coupon(conn, params) do
+    return_to = safe_return_to(params["return_to"], ~p"/cart")
+
+    conn
+    |> CouponSession.clear_coupon()
+    |> put_flash(:info, "Đã bỏ mã giảm giá.")
+    |> redirect(to: return_to)
   end
 
   defp safe_return_to("/" <> _ = path, default) do
