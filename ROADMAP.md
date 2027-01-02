@@ -78,9 +78,15 @@ Mục tiêu: xây dựng một cửa hàng điện tử trực tuyến đầy đ
   - Điểm trung bình (làm tròn 1 chữ số) và số lượt đánh giá hiển thị trên thẻ sản phẩm, catalog và trang chi tiết; chỉ tính đánh giá đang hiển thị.
   - Admin `/admin/reviews`: thống kê, tìm kiếm theo sản phẩm/khách/nội dung, lọc trạng thái, ẩn/hiện đánh giá; đánh giá bị ẩn không còn hiển thị hoặc tính điểm ngoài storefront.
 
+- [x] **Ngày 12 — Mã giảm giá & khuyến mãi**
+  - Bảng `coupons` (code unique, loại `fixed`/`percent`, giá trị, đơn tối thiểu, max uses, used count, ngày hết hạn, active) kèm check constraints.
+  - Admin CRUD tại `/admin/coupons`: thêm/sửa/xoá, bật/tắt, giới hạn lượt dùng và hạn sử dụng; trạng thái hoạt động/hết hạn/hết lượt/ngừng hoạt động.
+  - Áp dụng/bỏ mã tại giỏ hàng và thanh toán (lưu session), kiểm tra mã không tồn tại, ngừng hoạt động, hết hạn, hết lượt, chưa đủ đơn tối thiểu với thông báo tiếng Việt rõ ràng.
+  - Hỗ trợ giảm cố định hoặc phần trăm (tối đa bằng tạm tính); đơn hàng lưu `coupon_code`, `discount_amount` và hiển thị giảm giá ở xác nhận, lịch sử đơn khách và chi tiết admin.
+  - Tăng `used_count` trong cùng transaction khi đặt hàng thành công (khoá dòng coupon, rollback nếu đơn thất bại); huỷ đơn không hoàn lượt dùng.
+
 ## Kế hoạch tiếp theo
 
-- [ ] **Ngày 12 — Mã giảm giá & khuyến mãi** (#29): voucher, flash sale.
 - [ ] **Ngày 13 — Wishlist & so sánh sản phẩm** (#30).
 - [ ] **Ngày 14 — Dashboard quản trị & báo cáo** (#31): doanh thu, đơn hàng gần đây, cảnh báo tồn kho thấp.
 - [ ] **Ngày 15 — Tìm kiếm nâng cao & gợi ý sản phẩm** (#32): lọc theo thông số, gợi ý sản phẩm liên quan.
