@@ -3,9 +3,10 @@ defmodule MyStoreWeb.CheckoutController do
 
   alias MyStore.Addresses
   alias MyStore.Cart
+  alias MyStore.Coupons
   alias MyStore.Orders
   alias MyStore.Orders.{Delivery, Order}
-  alias MyStoreWeb.{CartSession, OrderSession}
+  alias MyStoreWeb.{CartSession, CouponSession, OrderSession}
 
   def new(conn, _params) do
     cart = Cart.details(conn.assigns.cart)
@@ -25,6 +26,7 @@ defmodule MyStoreWeb.CheckoutController do
         user = conn.assigns[:current_user]
         addresses = user_addresses(user)
         default_address = default_address(addresses)
+        coupon = CouponSession.resolve(conn, cart.subtotal)
 
         changeset =
           Orders.change_order(%Order{}, prefill_attrs(user, addresses), user_id: user && user.id)
@@ -39,7 +41,9 @@ defmodule MyStoreWeb.CheckoutController do
           delivery_methods: Delivery.methods(),
           selected_shipping_method: default_method_id(changeset),
           shipping_fee: Delivery.fee(default_method_id(changeset)),
-          order_total: total_with_fee(cart, default_method_id(changeset))
+          coupon: coupon,
+          discount_amount: coupon.discount,
+          order_total: total_with_fee(cart, default_method_id(changeset), coupon.discount)
         )
     end
   end
@@ -48,12 +52,17 @@ defmodule MyStoreWeb.CheckoutController do
     cart = Cart.normalize_cart(conn.assigns.cart)
     user = conn.assigns[:current_user]
     saved_address_id = params["saved_address_id"]
+    coupon_code = CouponSession.coupon_code(conn)
 
     with {:ok, attrs} <- apply_saved_address(order_params, saved_address_id, user) do
-      case Orders.place_order(cart, attrs, user_id: user && user.id) do
+      case Orders.place_order(cart, attrs,
+             user_id: user && user.id,
+             coupon_code: coupon_code
+           ) do
         {:ok, order} ->
           conn
           |> CartSession.put_cart(%{})
+          |> CouponSession.clear_coupon()
           |> OrderSession.remember_order(order)
           |> put_flash(:info, "Đặt hàng thành công! Mã đơn hàng: #{order.order_code}")
           |> redirect(to: ~p"/orders/#{order.order_code}")
@@ -70,6 +79,11 @@ defmodule MyStoreWeb.CheckoutController do
           conn
           |> put_flash(:error, invalid_cart_message(reason))
           |> redirect(to: ~p"/cart")
+
+        {:error, {:invalid_coupon, reason}} ->
+          conn
+          |> put_flash(:error, "Không thể áp dụng mã giảm giá: #{Coupons.error_message(reason)}")
+          |> redirect(to: ~p"/checkout")
 
         {:error, _reason} ->
           conn
@@ -94,6 +108,7 @@ defmodule MyStoreWeb.CheckoutController do
     addresses = user_addresses(user)
     selected_method = default_method_id(changeset)
     details = Cart.details(cart)
+    coupon = CouponSession.resolve(conn, details.subtotal)
 
     conn
     |> put_flash(:error, "Không thể đặt hàng. Vui lòng kiểm tra lại thông tin.")
@@ -107,7 +122,9 @@ defmodule MyStoreWeb.CheckoutController do
       delivery_methods: Delivery.methods(),
       selected_shipping_method: selected_method,
       shipping_fee: Delivery.fee(selected_method),
-      order_total: total_with_fee(details, selected_method)
+      coupon: coupon,
+      discount_amount: coupon.discount,
+      order_total: total_with_fee(details, selected_method, coupon.discount)
     )
   end
 
@@ -170,8 +187,10 @@ defmodule MyStoreWeb.CheckoutController do
     Ecto.Changeset.get_field(changeset, :shipping_method) || Delivery.default_id()
   end
 
-  defp total_with_fee(cart, method_id) do
-    Decimal.add(cart.subtotal, Delivery.fee(method_id))
+  defp total_with_fee(cart, method_id, discount) do
+    cart.subtotal
+    |> Decimal.sub(discount)
+    |> Decimal.add(Delivery.fee(method_id))
   end
 
   defp invalid_cart_message(:product_not_found) do

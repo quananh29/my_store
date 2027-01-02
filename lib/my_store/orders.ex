@@ -9,6 +9,7 @@ defmodule MyStore.Orders do
   alias MyStore.Repo
   alias MyStore.Cart
   alias MyStore.Catalog.Product
+  alias MyStore.Coupons
   alias MyStore.Inventory.StockMovement
   alias MyStore.Orders.{Order, OrderItem}
 
@@ -85,10 +86,12 @@ defmodule MyStore.Orders do
 
   Options:
     * `:user_id` - id of the logged-in customer, when present
+    * `:coupon_code` - coupon code stored in the session and applied to the order
   """
   def place_order(cart, attrs, opts \\ []) do
     cart = Cart.normalize_cart(cart)
     user_id = Keyword.get(opts, :user_id)
+    coupon_code = Keyword.get(opts, :coupon_code)
     order_changeset = Order.checkout_changeset(%Order{}, attrs, user_id: user_id)
     %{valid?: valid?} = order_changeset
 
@@ -100,7 +103,7 @@ defmodule MyStore.Orders do
         {:error, {:invalid_order, %{order_changeset | action: :insert}}}
 
       true ->
-        do_place_order(cart, order_changeset)
+        do_place_order(cart, order_changeset, coupon_code)
     end
   end
 
@@ -268,21 +271,27 @@ defmodule MyStore.Orders do
     value |> to_string() |> String.trim() |> String.downcase()
   end
 
-  defp do_place_order(cart, order_changeset) do
+  defp do_place_order(cart, order_changeset, coupon_code) do
     result =
       Ecto.Multi.new()
       |> Ecto.Multi.run(:cart_items, fn repo, _changes ->
         validate_cart(repo, cart)
       end)
-      |> Ecto.Multi.insert(:order, fn %{cart_items: items} ->
+      |> Ecto.Multi.run(:coupon, fn repo, %{cart_items: items} ->
+        apply_coupon(repo, coupon_code, calculate_subtotal(items))
+      end)
+      |> Ecto.Multi.insert(:order, fn %{cart_items: items, coupon: coupon_info} ->
         subtotal = calculate_subtotal(items)
         shipping_fee = shipping_fee_for(order_changeset)
-        total = Decimal.add(subtotal, shipping_fee)
+        discount = if coupon_info, do: coupon_info.discount, else: Decimal.new(0)
+        total = subtotal |> Decimal.sub(discount) |> Decimal.add(shipping_fee)
 
         order_changeset
         |> Ecto.Changeset.put_change(:order_code, generate_order_code())
         |> Ecto.Changeset.put_change(:subtotal, subtotal)
         |> Ecto.Changeset.put_change(:shipping_fee, shipping_fee)
+        |> Ecto.Changeset.put_change(:coupon_code, coupon_info && coupon_info.code)
+        |> Ecto.Changeset.put_change(:discount_amount, discount)
         |> Ecto.Changeset.put_change(:total, total)
       end)
       |> Ecto.Multi.insert_all(:order_items, OrderItem, fn %{order: order, cart_items: items} ->
@@ -311,6 +320,9 @@ defmodule MyStore.Orders do
         {:ok, Repo.preload(order, :items)}
 
       {:error, :cart_items, reason, _changes} ->
+        {:error, reason}
+
+      {:error, :coupon, reason, _changes} ->
         {:error, reason}
 
       {:error, :decrement_stock, reason, _changes} ->
@@ -423,6 +435,15 @@ defmodule MyStore.Orders do
   defp shipping_fee_for(order_changeset) do
     method = Ecto.Changeset.get_field(order_changeset, :shipping_method)
     MyStore.Orders.Delivery.fee(method)
+  end
+
+  defp apply_coupon(_repo, code, _subtotal) when code in [nil, ""], do: {:ok, nil}
+
+  defp apply_coupon(repo, code, subtotal) do
+    case Coupons.apply_for_order(repo, code, subtotal) do
+      {:ok, coupon_info} -> {:ok, coupon_info}
+      {:error, reason} -> {:error, {:invalid_coupon, reason}}
+    end
   end
 
   defp apply_order_filters(query, filters) do

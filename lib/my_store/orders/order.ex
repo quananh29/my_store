@@ -25,6 +25,8 @@ defmodule MyStore.Orders.Order do
     field :shipping_method, :string, default: "standard"
     field :subtotal, :decimal, default: 0
     field :shipping_fee, :decimal, default: 0
+    field :coupon_code, :string
+    field :discount_amount, :decimal, default: 0
     field :total, :decimal, default: 0
 
     belongs_to :user, MyStore.Accounts.User

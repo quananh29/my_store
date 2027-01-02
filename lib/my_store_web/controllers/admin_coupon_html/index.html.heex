@@ -1,0 +1,69 @@
+<div class="crud-container admin-coupons-container">
+  <div class="crud-header">
+    <div>
+      <h1 class="crud-title">Quản lý mã giảm giá</h1>
+      <p class="crud-subtitle">
+        Tổng cộng {length(@coupons)} mã giảm giá trong cửa hàng.
+      </p>
+    </div>
+    <div class="crud-actions">
+      <.link href={~p"/"} class="btn-secondary">← Trang chủ</.link>
+      <.link href={~p"/admin/orders"} class="btn-secondary">Đơn hàng</.link>
+      <.link href={~p"/admin/products"} class="btn-secondary">Sản phẩm</.link>
+      <.link href={~p"/admin/coupons/new"} class="btn-primary">+ Thêm mã giảm giá</.link>
+    </div>
+  </div>
+
+  <div :if={@coupons == []} class="empty-state">
+    <p class="empty-title">Chưa có mã giảm giá nào</p>
+    <p class="empty-text">
+      Tạo mã giảm giá cố định hoặc phần trăm để khuyến mãi cho khách hàng.
+    </p>
+    <.link href={~p"/admin/coupons/new"} class="btn-primary">+ Thêm mã giảm giá</.link>
+  </div>
+
+  <div :if={@coupons != []} class="table-wrapper">
+    <table class="data-table admin-coupons-table">
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Loại</th>
+          <th>Giá trị</th>
+          <th>Đơn tối thiểu</th>
+          <th>Đã dùng / Tối đa</th>
+          <th>Hạn sử dụng</th>
+          <th>Trạng thái</th>
+          <th class="text-right">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={coupon <- @coupons}>
+          <td>
+            <strong class="coupon-code-cell">{coupon.code}</strong>
+          </td>
+          <td>{Coupon.discount_type_label(coupon.discount_type)}</td>
+          <td class="font-semibold">{discount_value_label(coupon)}</td>
+          <td>{price(coupon.min_order_amount)}</td>
+          <td>{coupon.used_count} / {max_uses_label(coupon.max_uses)}</td>
+          <td class="whitespace-nowrap">{format_date(coupon.expires_at)}</td>
+          <td>
+            <span class={["badge", coupon_status_class(coupon)]}>
+              {coupon_status_label(coupon)}
+            </span>
+          </td>
+          <td class="table-actions">
+            <.link href={~p"/admin/coupons/#{coupon.id}/edit"} class="btn-sm">Sửa</.link>
+            <.link
+              href={~p"/admin/coupons/#{coupon.id}"}
+              method="delete"
+              data-confirm="Bạn có chắc muốn xoá mã giảm giá này?"
+              class="btn-sm btn-danger"
+            >
+              Xoá
+            </.link>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -12,6 +12,7 @@
 - **Thanh toán & đơn hàng** (`/checkout`): form thông tin khách hàng, địa chỉ giao hàng, ghi chú, thanh toán COD; tạo đơn hàng + `order_items` trong transaction, snapshot giá/tên sản phẩm, kiểm tra và trừ tồn kho, xoá giỏ sau khi đặt thành công.
 - **Sổ địa chỉ & phương thức giao hàng**: khách đã đăng nhập quản lý địa chỉ nhận hàng tại `/account/addresses` (thêm/sửa/xoá, chọn mặc định); checkout hỗ trợ chọn địa chỉ đã lưu hoặc nhập địa chỉ khách vãng lai; chọn phương thức giao hàng cấu hình phí cố định (`standard` 30.000₫ / `express` 60.000₫, chỉnh trong `config/config.exs`), lưu snapshot phương thức/phí/địa chỉ và cộng phí vào tổng đơn.
 - **Đánh giá sản phẩm**: khách đã đăng nhập đánh giá 1 lần/sản phẩm (1–5 sao + nhận xét), sửa/xoá đánh giá của mình; điểm trung bình và số lượt đánh giá hiển thị trên thẻ sản phẩm, catalog và trang chi tiết; admin quản lý và ẩn/hiện đánh giá không phù hợp tại `/admin/reviews`.
+- **Mã giảm giá & khuyến mãi**: admin quản lý mã giảm giá tại `/admin/coupons` (cố định hoặc phần trăm, đơn tối thiểu, giới hạn lượt dùng, ngày hết hạn, bật/tắt); khách áp dụng/bỏ mã tại giỏ hàng hoặc thanh toán với thông báo lỗi rõ ràng; đơn hàng lưu snapshot mã và số tiền giảm, tự động tăng lượt dùng khi đặt hàng thành công.
 - **Xác nhận đơn hàng** (`/orders/:order_code`): trang thành công hiển thị mã đơn, trạng thái, sản phẩm, tổng tiền, thông tin nhận hàng/thanh toán; khách xem đơn vừa đặt qua session, khách đăng nhập xem đơn của mình; trang 404 thân thiện khi không tìm thấy.
 - **Quản lý đơn hàng (Admin)** (`/admin/orders`, yêu cầu quyền **admin**): thống kê số đơn theo trạng thái, lọc trạng thái, tìm kiếm theo mã đơn/tên/email/SĐT, phân trang; xem chi tiết; cập nhật trạng thái theo quy trình và hoàn tồn kho khi huỷ đơn.
 - **Quản trị sản phẩm (CRUD)** tại `/admin/products` (yêu cầu quyền **admin**): thêm/sửa/xoá sản phẩm với đầy đủ trường dữ liệu (`product_name`, `sku`, `description`, `warranty_months`, `category`, `brand`, `price`, `old_price`, `stock_status`, `stock_quantity`, `new_status`, `screen_size`, `refresh_rate`, `ram`, `storage`, `installment`); SKU duy nhất, chuẩn hoá uppercase; tìm kiếm catalog theo tên hoặc SKU.
@@ -93,6 +94,8 @@ lib/my_store/
   orders/order.ex          # Schema + changeset Order (khách hàng, trạng thái, shipping_method, tổng tiền)
   reviews.ex               # Context đánh giá: tạo/sửa/xoá, thống kê điểm, kiểm duyệt admin
   reviews/review.ex        # Schema + changeset Review (rating 1-5, bình luận, trạng thái visible/hidden)
+  coupons.ex               # Context mã giảm giá: CRUD, validate, tính giảm giá, tăng lượt dùng trong transaction
+  coupons/coupon.ex        # Schema + changeset Coupon (code, loại giảm, giá trị, min, max uses, hạn, active)
   orders/order_item.ex     # Schema OrderItem (snapshot sản phẩm)
   storage.ex               # Validate/lưu/xoá ảnh upload local (JPG/PNG/WEBP, max 5MB)
   inventory.ex             # Context kho: điều chỉnh tồn kho, lịch sử biến động, thống kê/cảnh báo tồn thấp

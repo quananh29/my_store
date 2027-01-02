@@ -164,6 +164,69 @@ defmodule MyStoreWeb.StoreComponents do
   def format_average(_value), do: "0.0"
 
   @doc """
+  Renders the coupon apply/remove box used on cart and checkout pages.
+
+  `coupon` is the resolved map from `MyStoreWeb.CouponSession.resolve/2`.
+  """
+  attr :coupon, :map, required: true
+  attr :return_to, :string, required: true
+  attr :input_id, :string, default: "coupon-code"
+
+  def coupon_box(assigns) do
+    ~H"""
+    <div class="coupon-box">
+      <%= if @coupon.coupon do %>
+        <div class="coupon-applied">
+          <div class="coupon-applied-info">
+            <span class="coupon-label">Mã giảm giá</span>
+            <strong class="coupon-code">{@coupon.code}</strong>
+          </div>
+          <span class="coupon-discount">-{price(@coupon.discount)}</span>
+          <form action={~p"/cart/coupon"} method="post" class="coupon-remove-form">
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="_method" value="delete" />
+            <input type="hidden" name="return_to" value={@return_to} />
+            <button type="submit" class="btn-sm btn-danger">Bỏ mã</button>
+          </form>
+        </div>
+      <% else %>
+        <form action={~p"/cart/coupon"} method="post" class="coupon-apply-form">
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="return_to" value={@return_to} />
+          <label for={@input_id} class="filter-label">Mã giảm giá</label>
+          <div class="coupon-input-row">
+            <input
+              id={@input_id}
+              type="text"
+              name="code"
+              value={@coupon.code || ""}
+              class="filter-input"
+              placeholder="Nhập mã giảm giá"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-sm">Áp dụng</button>
+          </div>
+        </form>
+
+        <p :if={@coupon.error} class="coupon-error" role="alert">{@coupon.error}</p>
+
+        <form
+          :if={@coupon.code}
+          action={~p"/cart/coupon"}
+          method="post"
+          class="coupon-remove-form"
+        >
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="_method" value="delete" />
+          <input type="hidden" name="return_to" value={@return_to} />
+          <button type="submit" class="btn-sm btn-danger">Bỏ mã</button>
+        </form>
+      <% end %>
+    </div>
+    """
+  end
+
+  @doc """
   Builds a `/catalog` URL preserving active filters and setting the page.
   """
   def catalog_path(filters \\ %{}, page \\ 1) do
