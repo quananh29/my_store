@@ -29,6 +29,8 @@ defmodule MyStoreWeb.Router do
     get "/catalog", CatalogController, :index
     get "/products/:id", CatalogController, :show
     get "/cart", CartController, :show
+    post "/cart/coupon", CartController, :apply_coupon
+    delete "/cart/coupon", CartController, :remove_coupon
     post "/cart/items", CartController, :add
     put "/cart/items/:product_id", CartController, :update
     delete "/cart/items/:product_id", CartController, :remove
@@ -67,6 +69,7 @@ defmodule MyStoreWeb.Router do
     get "/reviews", AdminReviewController, :index
     put "/reviews/:id/hide", AdminReviewController, :hide
     put "/reviews/:id/unhide", AdminReviewController, :unhide
+    resources "/coupons", AdminCouponController, except: [:show]
   end
 
   scope "/", MyStoreWeb do
