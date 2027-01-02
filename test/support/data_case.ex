@@ -26,6 +26,7 @@ defmodule MyStore.DataCase do
       import MyStore.AccountsFixtures
       import MyStore.AddressFixtures
       import MyStore.CatalogFixtures
+      import MyStore.CouponFixtures
       import MyStore.ReviewFixtures
       import MyStore.UploadFixtures
       import MyStore.DataCase
