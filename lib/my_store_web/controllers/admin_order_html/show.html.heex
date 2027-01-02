@@ -94,6 +94,10 @@
             <span>Phí vận chuyển</span>
             <span>{shipping_fee_label(@order.shipping_fee)}</span>
           </div>
+          <div :if={@order.coupon_code}>
+            <span>Giảm giá ({@order.coupon_code})</span>
+            <span>-{price(@order.discount_amount)}</span>
+          </div>
           <div class="order-total-row">
             <span>Tổng cộng</span>
             <strong>{price(@order.total)}</strong>
